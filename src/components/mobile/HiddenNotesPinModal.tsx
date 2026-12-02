@@ -163,26 +163,26 @@ export const HiddenNotesPinModal: React.FC<HiddenNotesPinModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm px-5 animate-in fade-in duration-150"
+      className="fixed inset-0 z-50 flex items-center justify-center liquid-backdrop px-5 animate-in fade-in duration-200"
       role="dialog"
       aria-modal="true"
       aria-label={heading}
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-xs rounded-[26px] bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.1] p-6 shadow-2xl text-center animate-in zoom-in-95 duration-150"
+        className="relative w-full max-w-xs rounded-[28px] liquid-glass-panel p-6 text-center animate-fuse"
         onClick={(e) => e.stopPropagation()}
       >
         <button
           type="button"
           onClick={onClose}
-          className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full bg-black/[0.05] dark:bg-white/[0.08] text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
+          className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full bg-black/[0.08] dark:bg-white/[0.12] text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer liquid-glass-button active:scale-95 transition-transform"
           aria-label="Close PIN dialog"
         >
           <X size={16} />
         </button>
 
-        <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--bg-surface)] text-[var(--text-primary)] border border-[var(--border-subtle)]">
+        <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl liquid-glass-card text-[var(--text-primary)]">
           {showBiometricPrompt ? (
             biometricAvail.mode === "passkey" ? (
               <KeyRound size={22} />
@@ -242,14 +242,37 @@ export const HiddenNotesPinModal: React.FC<HiddenNotesPinModalProps> = ({
               <p className="mt-3 text-[12.5px] font-medium text-red-500">{error}</p>
             )}
 
-            {/* Numeric keypad */}
-            <div className="mt-5 grid grid-cols-3 gap-2.5">
-              {["1", "2", "3", "4", "5", "6", "7", "8", "9"].map((d) => (
+            {/* Numeric keypad — iPhone-style spread-out layout */}
+                        <div className="mt-6 grid grid-cols-3 gap-4">
+              {["1", "2", "3"].map((d) => (
                 <button
                   key={d}
                   type="button"
                   onClick={() => void handleDigit(d)}
-                  className="flex h-12 items-center justify-center rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[18px] font-semibold text-[var(--text-primary)] active:scale-92 transition-transform cursor-pointer"
+                  className="flex h-[60px] w-[60px] items-center justify-center rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[24px] font-medium text-[var(--text-primary)] active:scale-95 transition-transform cursor-pointer shadow-sm active:shadow-none"
+                  aria-label={`Digit ${d}`}
+                >
+                  {d}
+                </button>
+              ))}
+              {["4", "5", "6"].map((d) => (
+                <button
+                  key={d}
+                  type="button"
+                  onClick={() => void handleDigit(d)}
+                  className="flex h-[60px] w-[60px] items-center justify-center rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[24px] font-medium text-[var(--text-primary)] active:scale-95 transition-transform cursor-pointer shadow-sm active:shadow-none"
+                  aria-label={`Digit ${d}`}
+                >
+                  {d}
+                </button>
+              ))}
+              {["7", "8", "9"].map((d) => (
+                <button
+                  key={d}
+                  type="button"
+                  onClick={() => void handleDigit(d)}
+                  className="flex h-[60px] w-[60px] items-center justify-center rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[24px] font-medium text-[var(--text-primary)] active:scale-95 transition-transform cursor-pointer shadow-sm active:shadow-none"
+                  aria-label={`Digit ${d}`}
                 >
                   {d}
                 </button>
@@ -258,33 +281,33 @@ export const HiddenNotesPinModal: React.FC<HiddenNotesPinModalProps> = ({
                 <button
                   type="button"
                   onClick={() => void handleBiometricUnlock()}
-                  className="flex h-12 items-center justify-center rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[var(--text-primary)] active:scale-92 transition-transform cursor-pointer"
+                  className="flex h-[60px] w-[60px] items-center justify-center rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[var(--text-primary)] active:scale-95 transition-transform cursor-pointer shadow-sm active:shadow-none"
                   aria-label={`Unlock with ${biometricAvail.label}`}
                   title={`Unlock with ${biometricAvail.label}`}
                 >
                   {biometricAvail.mode === "passkey" ? (
-                    <KeyRound size={20} />
+                    <KeyRound size={24} />
                   ) : (
-                    <Fingerprint size={22} />
+                    <Fingerprint size={26} />
                   )}
                 </button>
               ) : (
-                <div />
+                <div className="h-[60px] w-[60px]" />
               )}
               <button
                 type="button"
                 onClick={() => void handleDigit("0")}
-                className="flex h-12 items-center justify-center rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[18px] font-semibold text-[var(--text-primary)] active:scale-92 transition-transform cursor-pointer"
+                className="flex h-[60px] w-[60px] items-center justify-center rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[24px] font-medium text-[var(--text-primary)] active:scale-95 transition-transform cursor-pointer shadow-sm active:shadow-none"
               >
                 0
               </button>
               <button
                 type="button"
                 onClick={handleBackspace}
-                className="flex h-12 items-center justify-center rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[var(--text-primary)] active:scale-92 transition-transform cursor-pointer"
+                className="flex h-[60px] w-[60px] items-center justify-center rounded-full bg-[#A5A5A5] dark:bg-[#4A4A4A] text-white active:scale-95 transition-transform cursor-pointer shadow-sm active:shadow-none"
                 aria-label="Backspace"
               >
-                <Delete size={19} />
+                <Delete size={22} strokeWidth={2.2} />
               </button>
             </div>
           </>
