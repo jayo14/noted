@@ -130,12 +130,13 @@ export class SearchService {
         // Boost pinned notes slightly
         if (note.is_pinned) score += 5;
 
-        // Generate context snippet
+        // Generate context snippet from the first matched query term (full query preferred)
         let snippet = "";
-        const idx = bodyLower.indexOf(trimmedQuery);
-        if (idx !== -1) {
+        const term = trimmedQuery || queryTerms[0] || "";
+        const idx = bodyLower.indexOf(term);
+        if (idx !== -1 && term.length > 0) {
           const start = Math.max(0, idx - 40);
-          const end = Math.min(bodyText.length, idx + trimmedQuery.length + 60);
+          const end = Math.min(bodyText.length, idx + term.length + 60);
           snippet = (start > 0 ? "..." : "") + bodyText.slice(start, end).trim() + (end < bodyText.length ? "..." : "");
         }
 
