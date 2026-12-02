@@ -52,10 +52,10 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({
   // If there was an error checking for updates
   if (error) {
     return (
-      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-150 select-none">
-        <div className="w-full max-w-sm rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-editor)] p-5 shadow-2xl">
+      <div className="fixed inset-0 z-50 flex items-center justify-center liquid-backdrop p-4 animate-in fade-in duration-200 select-none">
+        <div className="w-full max-w-sm rounded-[28px] liquid-glass-panel p-5 animate-fuse">
           <div className="flex flex-col items-center text-center">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-black/5 dark:bg-white/10 text-[var(--text-primary)] mb-3 border border-[var(--border-subtle)]">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl liquid-glass-card text-[var(--text-primary)] mb-3">
               <AlertCircle size={24} />
             </div>
             <h3 className="text-base font-semibold text-[var(--text-primary)]">
@@ -66,7 +66,7 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({
             </p>
             <button
               onClick={onClose}
-              className="mt-5 w-full rounded-xl bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] border border-[var(--border-subtle)] py-2 text-xs font-medium text-[var(--text-primary)] transition-all cursor-pointer active:scale-98"
+              className="mt-5 w-full rounded-xl liquid-glass-button py-2 text-xs font-medium text-[var(--text-primary)] transition-all cursor-pointer active:scale-98"
             >
               Close
             </button>
@@ -81,10 +81,10 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({
     if (!isManualCheck) return null;
 
     return (
-      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-150 select-none">
-        <div className="w-full max-w-sm rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-editor)] p-5 shadow-2xl">
+      <div className="fixed inset-0 z-50 flex items-center justify-center liquid-backdrop p-4 animate-in fade-in duration-200 select-none">
+        <div className="w-full max-w-sm rounded-[28px] liquid-glass-panel p-5 animate-fuse">
           <div className="flex flex-col items-center text-center">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-500/10 text-emerald-500 mb-3 border border-emerald-500/20">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl liquid-glass-card text-emerald-500 mb-3">
               <CheckCircle2 size={24} />
             </div>
             <h3 className="text-base font-semibold text-[var(--text-primary)]">
@@ -95,7 +95,7 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({
             </p>
             <button
               onClick={onClose}
-              className="mt-5 w-full rounded-xl bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] border border-[var(--border-subtle)] py-2 text-xs font-medium text-[var(--text-primary)] transition-all cursor-pointer active:scale-98"
+              className="mt-5 w-full rounded-xl liquid-glass-button py-2 text-xs font-medium text-[var(--text-primary)] transition-all cursor-pointer active:scale-98"
             >
               Close
             </button>
@@ -106,12 +106,12 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-150 select-none">
-      <div className="relative w-full max-w-md rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-editor)] p-5 shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center liquid-backdrop p-4 animate-in fade-in duration-200 select-none">
+      <div className="relative w-full max-w-md rounded-[28px] liquid-glass-panel p-5 overflow-hidden flex flex-col max-h-[85vh] animate-fuse">
         {/* Close Button */}
         <button
           onClick={handleDismiss}
-          className="absolute top-4 right-4 flex h-7 w-7 items-center justify-center rounded-full text-[var(--text-muted)] hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+          className="absolute top-4 right-4 flex h-7 w-7 items-center justify-center rounded-full text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer liquid-glass-button active:scale-95"
           aria-label="Close"
         >
           <X size={16} />
@@ -154,7 +154,7 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({
         </div>
 
         {/* Release Notes */}
-        <div className="mt-4 flex-1 overflow-y-auto rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/60 p-3.5 text-xs leading-relaxed text-[var(--text-secondary)]">
+        <div className="mt-4 flex-1 overflow-y-auto rounded-xl liquid-glass-card p-3.5 text-xs leading-relaxed text-[var(--text-secondary)]">
           <div className="font-semibold text-[var(--text-primary)] mb-1 text-[11px] uppercase tracking-wider">
             What's New in {updateInfo.tagName}
           </div>
@@ -164,7 +164,7 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({
         </div>
 
         {downloadStarted && (
-          <div className="mt-3 flex items-center gap-2 rounded-xl bg-emerald-500/10 border border-emerald-500/20 px-3 py-2 text-xs text-emerald-500">
+          <div className="mt-3 flex items-center gap-2 rounded-xl bg-emerald-500/10 border border-emerald-500/20 px-3 py-2 text-xs text-emerald-500 liquid-glass-card">
             <CheckCircle2 size={15} />
             <span>
               {updateInfo.isPlayStore
@@ -179,7 +179,7 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({
           <button
             onClick={handleUpdate}
             disabled={isUpdating}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--accent)] hover:opacity-90 active:scale-98 text-[var(--accent-contrast)] py-2.5 text-xs font-semibold shadow-sm transition-all cursor-pointer disabled:opacity-50"
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--accent)] hover:opacity-90 active:scale-98 text-[var(--accent-contrast)] py-2.5 text-xs font-semibold shadow-sm transition-all cursor-pointer liquid-glass-button disabled:opacity-50"
           >
             {updateInfo.isPlayStore ? <ExternalLink size={15} /> : <Download size={15} />}
             <span>
@@ -194,7 +194,7 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({
           <div className="flex items-center justify-between gap-2">
             <button
               onClick={handleDismiss}
-              className="flex-1 rounded-xl bg-transparent hover:bg-[var(--bg-surface)] py-2 text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer text-center"
+              className="flex-1 rounded-xl liquid-glass-button py-2 text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer text-center"
             >
               Later
             </button>

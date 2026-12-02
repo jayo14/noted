@@ -48,15 +48,15 @@ export const ShareModal: React.FC<ShareModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/35 backdrop-blur-xs p-4 animate-in fade-in duration-150 select-none">
+    <div className="fixed inset-0 z-50 flex items-center justify-center liquid-backdrop p-4 animate-in fade-in duration-200 select-none">
       <div
-        className="w-full max-w-sm rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-editor)] p-5 shadow-2xl transition-all"
+        className="w-full max-w-sm rounded-[28px] liquid-glass-panel p-5 text-center animate-fuse"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
         <div className="flex items-center justify-between pb-3 border-b border-[var(--border-subtle)]">
           <div className="flex items-center gap-2">
-            <div className="flex h-6 w-6 items-center justify-center rounded-md bg-[#141312] dark:bg-[#f7f5f0] text-white dark:text-[#141312]">
+            <div className="flex h-6 w-6 items-center justify-center rounded-md bg-[var(--accent)] text-[var(--accent-contrast)]">
               <Icon name="share" size={14} />
             </div>
             <h2 className="text-[14px] font-semibold tracking-tight text-[var(--text-primary)]">
@@ -65,7 +65,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({
           </div>
           <button
             onClick={onClose}
-            className="flex h-6 w-6 items-center justify-center rounded-full text-[var(--text-muted)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+            className="flex h-6 w-6 items-center justify-center rounded-full text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer liquid-glass-button active:scale-95"
           >
             <Icon name="close" size={15} />
           </button>
@@ -160,7 +160,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({
         <div className="mt-4 pt-2 border-t border-[var(--border-subtle)] flex justify-end">
           <button
             onClick={onClose}
-            className="rounded-lg bg-[var(--bg-surface)] px-4 py-1.5 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)] transition-colors cursor-pointer"
+            className="rounded-lg liquid-glass-button px-4 py-1.5 text-xs font-medium text-[var(--text-primary)] active:scale-95 transition-transform"
           >
             Done
           </button>

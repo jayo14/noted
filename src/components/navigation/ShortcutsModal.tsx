@@ -51,10 +51,10 @@ export const ShortcutsModal: React.FC<ShortcutsModalProps> = ({ isOpen, onClose 
   ];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4">
-      <div className="flex h-[520px] w-full max-w-lg flex-col rounded-xl border border-[var(--border-strong)] bg-[var(--bg-editor)] shadow-2xl overflow-hidden">
+    <div className="fixed inset-0 z-50 flex items-center justify-center liquid-backdrop p-4 animate-in fade-in duration-200">
+      <div className="flex h-[520px] w-full max-w-lg flex-col rounded-[28px] liquid-glass-panel overflow-hidden animate-fuse">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-5 py-3.5 bg-[var(--bg-surface)]">
+        <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-5 py-3.5 liquid-glass-card">
           <div className="flex items-center gap-2">
             <Command size={16} className="text-[var(--text-primary)]" />
             <h2 className="text-sm font-semibold tracking-tight text-[var(--text-primary)]">
@@ -63,7 +63,7 @@ export const ShortcutsModal: React.FC<ShortcutsModalProps> = ({ isOpen, onClose 
           </div>
           <button
             onClick={onClose}
-            className="rounded p-1 text-[var(--text-subtle)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+            className="rounded p-1 text-[var(--text-subtle)] hover:text-[var(--text-primary)] transition-colors cursor-pointer liquid-glass-button active:scale-95"
           >
             <X size={16} />
           </button>
