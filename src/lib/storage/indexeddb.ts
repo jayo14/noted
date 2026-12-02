@@ -63,6 +63,13 @@ export class IndexedDBAdapter implements DatabaseAdapter {
         if (!db.objectStoreNames.contains("settings")) {
           db.createObjectStore("settings", { keyPath: "key" });
         }
+
+        if (!db.objectStoreNames.contains("clipboard")) {
+          const clipboardStore = db.createObjectStore("clipboard", { keyPath: "id" });
+          clipboardStore.createIndex("content_hash", "content_hash", { unique: true });
+          clipboardStore.createIndex("last_copied_at", "last_copied_at", { unique: false });
+          clipboardStore.createIndex("is_pinned", "is_pinned", { unique: false });
+        }
       };
     });
   }
@@ -398,7 +405,7 @@ export class IndexedDBAdapter implements DatabaseAdapter {
 
     if (!this.db) return;
 
-    const stores = ["notes", "collections", "sync_queue", "settings"];
+    const stores = ["notes", "collections", "sync_queue", "settings", "clipboard"];
     for (const storeName of stores) {
       await new Promise<void>((resolve) => {
         const store = this.getStore(storeName, "readwrite");
@@ -422,17 +429,52 @@ export class IndexedDBAdapter implements DatabaseAdapter {
 
   public async getClipboardHistory(limit = 500): Promise<ClipboardItem[]> {
     await this.init();
-    return this.sortClipboardItems(Array.from(this.memClipboard.values())).slice(0, limit);
+    if (!this.db) {
+      return this.sortClipboardItems(Array.from(this.memClipboard.values())).slice(0, limit);
+    }
+
+    return new Promise((resolve) => {
+      const store = this.getStore("clipboard", "readonly");
+      if (!store) {
+        resolve(this.sortClipboardItems(Array.from(this.memClipboard.values())).slice(0, limit));
+        return;
+      }
+      const request = store.getAll();
+      request.onsuccess = () => {
+        const items = (request.result as ClipboardItem[]) || [];
+        resolve(this.sortClipboardItems(items).slice(0, limit));
+      };
+      request.onerror = () => resolve([]);
+    });
   }
 
   public async searchClipboardHistory(query: string, limit = 200): Promise<ClipboardItem[]> {
     await this.init();
     const q = query.trim().toLowerCase();
     if (!q) return this.getClipboardHistory(limit);
-    const filtered = Array.from(this.memClipboard.values()).filter((item) =>
-      item.content_text.toLowerCase().includes(q),
-    );
-    return this.sortClipboardItems(filtered).slice(0, limit);
+
+    const match = (item: ClipboardItem) => item.content_text.toLowerCase().includes(q);
+
+    if (!this.db) {
+      const filtered = Array.from(this.memClipboard.values()).filter(match);
+      return this.sortClipboardItems(filtered).slice(0, limit);
+    }
+
+    return new Promise((resolve) => {
+      const store = this.getStore("clipboard", "readonly");
+      if (!store) {
+        const filtered = Array.from(this.memClipboard.values()).filter(match);
+        resolve(this.sortClipboardItems(filtered).slice(0, limit));
+        return;
+      }
+      const request = store.getAll();
+      request.onsuccess = () => {
+        const items = (request.result as ClipboardItem[]) || [];
+        const filtered = items.filter(match);
+        resolve(this.sortClipboardItems(filtered).slice(0, limit));
+      };
+      request.onerror = () => resolve([]);
+    });
   }
 
   public async upsertClipboardItem(
@@ -442,9 +484,41 @@ export class IndexedDBAdapter implements DatabaseAdapter {
     await this.init();
     const now = nowISO();
 
-    const existing = Array.from(this.memClipboard.values()).find(
-      (i) => i.content_hash === entry.content_hash,
-    );
+    // In-memory fallback for environments without IndexedDB (SSR / Node / tests)
+    if (!this.db) {
+      const existing = Array.from(this.memClipboard.values()).find(
+        (i) => i.content_hash === entry.content_hash,
+      );
+
+      let saved: ClipboardItem;
+      if (existing) {
+        saved = {
+          ...existing,
+          content_text: entry.content_text,
+          content_html: entry.content_html ?? existing.content_html,
+          image_path: entry.image_path ?? existing.image_path,
+          image_width: entry.image_width ?? existing.image_width,
+          image_height: entry.image_height ?? existing.image_height,
+          category: entry.category,
+          last_copied_at: now,
+        };
+      } else {
+        saved = {
+          ...entry,
+          id: generateUUID(),
+          is_pinned: false,
+          created_at: now,
+          last_copied_at: now,
+        };
+      }
+      this.memClipboard.set(saved.id, saved);
+
+      const prunedImagePaths = this.pruneUnpinnedInMemory(maxUnpinned);
+      return { item: saved, prunedImagePaths };
+    }
+
+    // Persistent IndexedDB path
+    const existing = await this.getClipboardItemByHash(entry.content_hash);
 
     let saved: ClipboardItem;
     if (existing) {
@@ -458,6 +532,7 @@ export class IndexedDBAdapter implements DatabaseAdapter {
         category: entry.category,
         last_copied_at: now,
       };
+      await this.putClipboardItem(saved);
     } else {
       saved = {
         ...entry,
@@ -466,9 +541,151 @@ export class IndexedDBAdapter implements DatabaseAdapter {
         created_at: now,
         last_copied_at: now,
       };
+      await this.putClipboardItem(saved);
     }
-    this.memClipboard.set(saved.id, saved);
 
+    const prunedImagePaths = await this.pruneUnpinned(maxUnpinned);
+    return { item: saved, prunedImagePaths };
+  }
+
+  public async toggleClipboardPin(id: string): Promise<ClipboardItem | null> {
+    await this.init();
+    if (!this.db) {
+      const existing = this.memClipboard.get(id);
+      if (!existing) return null;
+      const updated = { ...existing, is_pinned: !existing.is_pinned };
+      this.memClipboard.set(id, updated);
+      return updated;
+    }
+
+    await new Promise<void>((resolve, reject) => {
+      const store = this.getStore("clipboard", "readwrite");
+      if (!store) return resolve();
+      const getReq = store.get(id);
+      getReq.onsuccess = () => {
+        const row = getReq.result as ClipboardItem | undefined;
+        if (!row) return resolve();
+        const updated = { ...row, is_pinned: !row.is_pinned };
+        const putReq = store.put(updated);
+        putReq.onsuccess = () => resolve();
+        putReq.onerror = () => reject(putReq.error);
+      };
+      getReq.onerror = () => reject(getReq.error);
+    });
+
+    return this.getClipboardItemById(id);
+  }
+
+  public async deleteClipboardItem(id: string): Promise<string | null> {
+    await this.init();
+    if (!this.db) {
+      const existing = this.memClipboard.get(id);
+      this.memClipboard.delete(id);
+      return existing?.image_path || null;
+    }
+
+    const imagePath = await this.getClipboardImagePath(id);
+    await new Promise<void>((resolve, reject) => {
+      const store = this.getStore("clipboard", "readwrite");
+      if (!store) return resolve();
+      const request = store.delete(id);
+      request.onsuccess = () => resolve();
+      request.onerror = () => reject(request.error);
+    });
+    return imagePath;
+  }
+
+  public async clearUnpinnedClipboard(): Promise<string[]> {
+    await this.init();
+    if (!this.db) {
+      const paths: string[] = [];
+      for (const [id, item] of this.memClipboard.entries()) {
+        if (!item.is_pinned) {
+          if (item.image_path) paths.push(item.image_path);
+          this.memClipboard.delete(id);
+        }
+      }
+      return paths;
+    }
+
+    const rows = await this.getAllClipboardItems();
+    const imagePaths = rows
+      .filter((i) => !i.is_pinned && i.image_path)
+      .map((i) => i.image_path)
+      .filter((p): p is string => Boolean(p));
+
+    await new Promise<void>((resolve, reject) => {
+      const store = this.getStore("clipboard", "readwrite");
+      if (!store) return resolve();
+      const request = store.clear();
+      request.onsuccess = () => resolve();
+      request.onerror = () => reject(request.error);
+    });
+    return imagePaths;
+  }
+
+  /* ----- IndexedDB clipboard helpers ----- */
+
+  private async putClipboardItem(item: ClipboardItem): Promise<void> {
+    if (!this.db) return;
+    return new Promise<void>((resolve, reject) => {
+      const store = this.getStore("clipboard", "readwrite");
+      if (!store) return resolve();
+      const request = store.put(item);
+      request.onsuccess = () => resolve();
+      request.onerror = () => reject(request.error);
+    });
+  }
+
+  private async getClipboardItemByHash(contentHash: string): Promise<ClipboardItem | null> {
+    if (!this.db) return null;
+    return new Promise((resolve) => {
+      const store = this.getStore("clipboard", "readonly");
+      if (!store) return resolve(null);
+      const index = store.index("content_hash");
+      const request = index.get(contentHash);
+      request.onsuccess = () => resolve((request.result as ClipboardItem | undefined) || null);
+      request.onerror = () => resolve(null);
+    });
+  }
+
+  private async getClipboardItemById(id: string): Promise<ClipboardItem | null> {
+    if (!this.db) return null;
+    return new Promise((resolve) => {
+      const store = this.getStore("clipboard", "readonly");
+      if (!store) return resolve(null);
+      const request = store.get(id);
+      request.onsuccess = () => resolve((request.result as ClipboardItem | undefined) || null);
+      request.onerror = () => resolve(null);
+    });
+  }
+
+  private async getClipboardImagePath(id: string): Promise<string | null> {
+    if (!this.db) return null;
+    return new Promise((resolve) => {
+      const store = this.getStore("clipboard", "readonly");
+      if (!store) return resolve(null);
+      const request = store.get(id);
+      request.onsuccess = () => {
+        const row = request.result as ClipboardItem | undefined;
+        resolve((row && row.image_path) || null);
+      };
+      request.onerror = () => resolve(null);
+    });
+  }
+
+  private async getAllClipboardItems(): Promise<ClipboardItem[]> {
+    if (!this.db) return [];
+    return new Promise((resolve) => {
+      const store = this.getStore("clipboard", "readonly");
+      if (!store) return resolve([]);
+      const request = store.getAll();
+      request.onsuccess = () => resolve((request.result as ClipboardItem[]) || []);
+      request.onerror = () => resolve([]);
+    });
+  }
+
+  private pruneUnpinnedInMemory(maxUnpinned: number): string[] {
     const unpinned = Array.from(this.memClipboard.values())
       .filter((i) => !i.is_pinned)
       .sort((a, b) => new Date(b.last_copied_at).getTime() - new Date(a.last_copied_at).getTime());
@@ -480,35 +697,29 @@ export class IndexedDBAdapter implements DatabaseAdapter {
         if (old.image_path) prunedImagePaths.push(old.image_path);
       }
     }
-
-    return { item: saved, prunedImagePaths };
+    return prunedImagePaths;
   }
 
-  public async toggleClipboardPin(id: string): Promise<ClipboardItem | null> {
-    await this.init();
-    const existing = this.memClipboard.get(id);
-    if (!existing) return null;
-    const updated = { ...existing, is_pinned: !existing.is_pinned };
-    this.memClipboard.set(id, updated);
-    return updated;
-  }
+  private async pruneUnpinned(maxUnpinned: number): Promise<string[]> {
+    if (!this.db) return [];
+    const rows = await this.getAllClipboardItems();
+    const unpinned = rows
+      .filter((i) => !i.is_pinned)
+      .sort((a, b) => new Date(b.last_copied_at).getTime() - new Date(a.last_copied_at).getTime());
 
-  public async deleteClipboardItem(id: string): Promise<string | null> {
-    await this.init();
-    const existing = this.memClipboard.get(id);
-    this.memClipboard.delete(id);
-    return existing?.image_path || null;
-  }
-
-  public async clearUnpinnedClipboard(): Promise<string[]> {
-    await this.init();
-    const paths: string[] = [];
-    for (const [id, item] of this.memClipboard.entries()) {
-      if (!item.is_pinned) {
-        if (item.image_path) paths.push(item.image_path);
-        this.memClipboard.delete(id);
+    const prunedImagePaths: string[] = [];
+    if (unpinned.length > maxUnpinned) {
+      for (const old of unpinned.slice(maxUnpinned)) {
+        await new Promise<void>((resolve, reject) => {
+          const store = this.getStore("clipboard", "readwrite");
+          if (!store) return resolve();
+          const request = store.delete(old.id);
+          request.onsuccess = () => resolve();
+          request.onerror = () => reject(request.error);
+        });
+        if (old.image_path) prunedImagePaths.push(old.image_path);
       }
     }
-    return paths;
+    return prunedImagePaths;
   }
 }
