@@ -114,13 +114,12 @@ export function shouldRenderAsMarkdown(plainText: string, html?: string | null):
     return true;
   }
 
-  // If HTML doesn't contain rich structural tags (headings, tables, lists), but plainText has markdown
-  const hasRichSemanticHtml = /<(h[1-6]|table|thead|tbody|ul|ol|blockquote)/i.test(trimmedHtml);
-  if (!hasRichSemanticHtml) {
-    return true;
-  }
-
-  return false;
+  // If plain text looks like Markdown, we want to intercept and convert it —
+  // regardless of any accompanying HTML. AI chat responses (ChatGPT, Claude, etc.)
+  // place both markdown-like plain text *and* rich rendered HTML on the clipboard,
+  // so we must not defer to the HTML here. The early isMarkdownText() guard already
+  // protects non-markdown copies (e.g. rich-editor plain text has no markdown syntax).
+  return true;
 }
 
 /**
