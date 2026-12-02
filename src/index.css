@@ -547,3 +547,240 @@ button,
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
+
+/* ==========================================================================
+   Liquid Glass Design System — iOS style
+   ========================================================================== */
+
+:root {
+  --glass-bg-light: rgba(255, 255, 255, 0.62);
+  --glass-bg-light-end: rgba(255, 255, 255, 0.38);
+  --glass-border-light: rgba(255, 255, 255, 0.62);
+  --glass-inner-highlight-light: rgba(255, 255, 255, 0.75);
+  --glass-shadow-light: rgba(0, 0, 0, 0.10);
+}
+
+.dark {
+  --glass-bg-light: rgba(255, 255, 255, 0.10);
+  --glass-bg-light-end: rgba(255, 255, 255, 0.04);
+  --glass-border-light: rgba(255, 255, 255, 0.16);
+  --glass-inner-highlight-light: rgba(255, 255, 255, 0.14);
+  --glass-shadow-light: rgba(0, 0, 0, 0.55);
+}
+
+/* Base liquid glass surface */
+.liquid-glass {
+  position: relative;
+  background: linear-gradient(
+    135deg,
+    var(--glass-bg-light) 0%,
+    var(--glass-bg-light-end) 100%
+  );
+  backdrop-filter: blur(34px) saturate(190%);
+  -webkit-backdrop-filter: blur(34px) saturate(190%);
+  border: 1px solid var(--glass-border-light);
+  box-shadow:
+    0 24px 44px -12px var(--glass-shadow-light),
+    0 6px 16px -6px rgba(0, 0, 0, 0.06),
+    inset 0 1px 0 var(--glass-inner-highlight-light),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.12);
+}
+
+/* Panel variant — dialogs, modals, dropdowns */
+.liquid-glass-panel {
+  position: relative;
+  background: linear-gradient(
+    135deg,
+    var(--glass-bg-light) 0%,
+    var(--glass-bg-light-end) 100%
+  );
+  backdrop-filter: blur(34px) saturate(190%);
+  -webkit-backdrop-filter: blur(34px) saturate(190%);
+  border: 1px solid var(--glass-border-light);
+  box-shadow:
+    0 24px 44px -12px var(--glass-shadow-light),
+    0 6px 16px -6px rgba(0, 0, 0, 0.06),
+    inset 0 1px 0 var(--glass-inner-highlight-light),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.12);
+  border-radius: 1rem;
+}
+
+/* Dropdown variant */
+.liquid-glass-dropdown {
+  position: relative;
+  background: linear-gradient(
+    135deg,
+    var(--glass-bg-light) 0%,
+    var(--glass-bg-light-end) 100%
+  );
+  backdrop-filter: blur(34px) saturate(190%);
+  -webkit-backdrop-filter: blur(34px) saturate(190%);
+  border: 1px solid var(--glass-border-light);
+  box-shadow:
+    0 24px 44px -12px var(--glass-shadow-light),
+    0 6px 16px -6px rgba(0, 0, 0, 0.06),
+    inset 0 1px 0 var(--glass-inner-highlight-light),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.12);
+  border-radius: 0.875rem;
+}
+
+/* Card variant */
+.liquid-glass-card {
+  position: relative;
+  background: linear-gradient(
+    135deg,
+    var(--glass-bg-light) 0%,
+    var(--glass-bg-light-end) 100%
+  );
+  backdrop-filter: blur(34px) saturate(190%);
+  -webkit-backdrop-filter: blur(34px) saturate(190%);
+  border: 1px solid var(--glass-border-light);
+  box-shadow:
+    0 24px 44px -12px var(--glass-shadow-light),
+    0 6px 16px -6px rgba(0, 0, 0, 0.06),
+    inset 0 1px 0 var(--glass-inner-highlight-light),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.12);
+  border-radius: 0.9rem;
+}
+
+/* Button variant — pill-style liquid glass */
+.liquid-glass-button {
+  position: relative;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.55) 0%,
+    rgba(255, 255, 255, 0.30) 100%
+  );
+  backdrop-filter: blur(34px) saturate(190%);
+  -webkit-backdrop-filter: blur(34px) saturate(190%);
+  border: 1px solid rgba(255, 255, 255, 0.50);
+  box-shadow:
+    0 24px 44px -12px var(--glass-shadow-light),
+    0 6px 16px -6px rgba(0, 0, 0, 0.06),
+    inset 0 1px 0 var(--glass-inner-highlight-light),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.12);
+  border-radius: 0.625rem;
+}
+
+/* Input variant */
+.liquid-glass-input {
+  position: relative;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.45) 0%,
+    rgba(255, 255, 255, 0.22) 100%
+  );
+  backdrop-filter: blur(34px) saturate(190%);
+  -webkit-backdrop-filter: blur(34px) saturate(190%);
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  box-shadow:
+    0 24px 44px -12px var(--glass-shadow-light),
+    0 6px 16px -6px rgba(0, 0, 0, 0.06),
+    inset 0 1px 0 var(--glass-inner-highlight-light),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.12);
+  border-radius: 0.75rem;
+}
+
+/* Glass text readability helpers */
+.glass-text {
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+.dark .glass-text {
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+
+/* ==========================================================================
+   Fluid Motion — liquid fuse / unfuse
+   ========================================================================== */
+
+@keyframes liquid-fuse {
+  0% {
+    transform: scale(0.94) translateY(10px);
+    opacity: 0;
+    filter: blur(16px);
+  }
+  70% {
+    transform: scale(1.02) translateY(-2px);
+    opacity: 0.95;
+    filter: blur(2px);
+  }
+  100% {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+    filter: blur(0);
+  }
+}
+
+@keyframes liquid-unfuse {
+  0% {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+    filter: blur(0);
+  }
+  30% {
+    transform: scale(1.02) translateY(-2px);
+    opacity: 0.9;
+    filter: blur(2px);
+  }
+  100% {
+    transform: scale(0.94) translateY(10px);
+    opacity: 0;
+    filter: blur(16px);
+  }
+}
+
+@keyframes liquid-flow {
+  0%, 100% {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: translateY(-6px) scale(1.01);
+    opacity: 0.98;
+  }
+}
+
+.animate-fuse {
+  animation: liquid-fuse 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+.animate-unfuse {
+  animation: liquid-unfuse 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-liquid-flow {
+  animation: liquid-flow 5s ease-in-out infinite;
+}
+
+/* Staggered fuse for lists */
+.fuse-child > * {
+  opacity: 0;
+  transform: scale(0.95) translateY(6px);
+  filter: blur(8px);
+  animation: liquid-fuse 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+.fuse-child > *:nth-child(1) { animation-delay: 0.04s; }
+.fuse-child > *:nth-child(2) { animation-delay: 0.09s; }
+.fuse-child > *:nth-child(3) { animation-delay: 0.14s; }
+.fuse-child > *:nth-child(4) { animation-delay: 0.19s; }
+.fuse-child > *:nth-child(5) { animation-delay: 0.24s; }
+.fuse-child > *:nth-child(6) { animation-delay: 0.29s; }
+.fuse-child > *:nth-child(7) { animation-delay: 0.34s; }
+.fuse-child > *:nth-child(8) { animation-delay: 0.39s; }
+
+/* Fluid backdrop for overlays */
+.liquid-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.30);
+  backdrop-filter: blur(16px) saturate(150%);
+  -webkit-backdrop-filter: blur(16px) saturate(150%);
+}
+
+.dark .liquid-backdrop {
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(20px) saturate(120%);
+  -webkit-backdrop-filter: blur(20px) saturate(120%);
+}
