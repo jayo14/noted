@@ -80,6 +80,18 @@ describe("Markdown Paste Detection & Auto-formatting", () => {
       expect(shouldRenderAsMarkdown("Just regular text", null)).toBe(false);
       expect(shouldRenderAsMarkdown("A regular paragraph of thoughts.", "<p>A regular paragraph of thoughts.</p>")).toBe(false);
     });
+
+    it("returns true for markdown plain text even with rich semantic HTML (AI responses)", () => {
+      const md = "# Results\n\n- Bullet one\n- Bullet two\n\n**Conclusion**";
+      const html = "<h1>Results</h1><ul><li>Bullet one</li><li>Bullet two</li></ul><p><strong>Conclusion</strong></p>";
+      expect(shouldRenderAsMarkdown(md, html)).toBe(true);
+    });
+
+    it("returns true for unclean/conversational markdown mixed with non-markdown text + rich HTML", () => {
+      const md = "Here is the answer:\n\n## Summary\n\n- Point A\n- Point B\n\nDone.";
+      const html = "<div><h2>Summary</h2><ul><li>Point A</li><li>Point B</li></ul><p>Done.</p></div>";
+      expect(shouldRenderAsMarkdown(md, html)).toBe(true);
+    });
   });
 
   describe("markdownToTipTapHtml", () => {
