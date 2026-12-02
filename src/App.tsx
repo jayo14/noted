@@ -23,6 +23,10 @@ import {
   type UpdateInfo,
 } from "@/services/updater";
 import { Menu } from "lucide-react";
+import { ToastContainer } from "@/components/ui/Toast";
+import { CommandPalette } from "@/components/ui/CommandPalette";
+import { Icon } from "@/components/ui/Icon";
+import { addToast } from "@/lib/toast";
 
 const ShortcutsModal = lazy(() =>
   import("@/components/navigation/ShortcutsModal").then((m) => ({ default: m.ShortcutsModal })),
@@ -44,6 +48,7 @@ export function App() {
   const [notes, setNotes] = useState<Note[]>([]);
   const [collections, setCollections] = useState<Collection[]>([]);
   const [selectedNoteId, setSelectedNoteId] = useState<string | null>(null);
+  const [isDataLoading, setIsDataLoading] = useState(true);
   const [filter, setFilter] = useState<FilterState>({
     section: "all",
     collectionId: null,
@@ -61,6 +66,7 @@ export function App() {
   });
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isShortcutsOpen, setIsShortcutsOpen] = useState(false);
+  const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
   const [isShareModalOpen, setIsShareModalOpen] = useState(false);
   const [availableUpdate, setAvailableUpdate] = useState<UpdateInfo | null>(null);
   const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
@@ -400,8 +406,10 @@ export function App() {
           setSelectedNoteId(active[0].id);
         }
       }
+      setIsDataLoading(false);
     } catch (e) {
       console.error("Failed to load initial data", e);
+      setIsDataLoading(false);
     }
   }, []);
 
@@ -484,12 +492,43 @@ export function App() {
     return notes.find((n) => n.id === selectedNoteId) || null;
   }, [notes, selectedNoteId]);
 
+  // Prev/next note for in-editor navigation (based on current filter sort)
+  const sortedNotes = useMemo(() => {
+    return notes
+      .filter((n) => n.deleted_at === null && !n.is_hidden)
+      .sort((a, b) => new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime());
+  }, [notes]);
+
+  const currentNoteIndex = useMemo(() => {
+    if (!currentNote) return -1;
+    return sortedNotes.findIndex((n) => n.id === currentNote.id);
+  }, [currentNote, sortedNotes]);
+
+  const handlePrevNote = useCallback(() => {
+    if (currentNoteIndex <= 0) return;
+    const prev = sortedNotes[currentNoteIndex - 1];
+    setSelectedNoteId(prev.id);
+    if (isMobile) {
+      setMobileScreen("editor");
+    }
+  }, [currentNoteIndex, sortedNotes, isMobile]);
+
+  const handleNextNote = useCallback(() => {
+    if (currentNoteIndex < 0 || currentNoteIndex >= sortedNotes.length - 1) return;
+    const next = sortedNotes[currentNoteIndex + 1];
+    setSelectedNoteId(next.id);
+    if (isMobile) {
+      setMobileScreen("editor");
+    }
+  }, [currentNoteIndex, sortedNotes, isMobile]);
+
   // Handlers
   const handleCreateNote = async () => {
     const targetCollectionId = filter.section === "collection" ? filter.collectionId : null;
     const newNote = await noteService.createNote(targetCollectionId);
     setNotes((prev) => [newNote, ...prev]);
     setSelectedNoteId(newNote.id);
+    addToast({ type: "success", title: "Note created", message: `“${newNote.title}” is ready` });
     if (isMobile) {
       setMobileScreen("editor");
     }
@@ -521,21 +560,26 @@ export function App() {
     const updated = await noteService.togglePin(selectedNoteId);
     if (updated) {
       setNotes((prev) => prev.map((n) => (n.id === updated.id ? updated : n)));
+      addToast("success", updated.is_pinned ? "Note pinned" : "Note unpinned", updated.title);
     }
   };
 
   const handleTogglePinNoteById = useCallback(async (noteId: string) => {
+    const note = notes.find((n) => n.id === noteId);
     const updated = await noteService.togglePin(noteId);
     if (updated) {
       setNotes((prev) => prev.map((n) => (n.id === updated.id ? updated : n)));
+      addToast("success", updated.is_pinned ? "Note pinned" : "Note unpinned", note?.title || updated.title);
     }
-  }, []);
+  }, [notes]);
 
   const handleToggleHideNoteById = useCallback(
     async (noteId: string) => {
+      const note = notes.find((n) => n.id === noteId);
       const updated = await noteService.toggleHidden(noteId);
       if (updated) {
         setNotes((prev) => prev.map((n) => (n.id === updated.id ? updated : n)));
+        addToast("success", updated.is_hidden ? "Note hidden" : "Note unhidden", note?.title || updated.title);
         if (selectedNoteId === noteId && updated.is_hidden) {
           const visible = notes.filter((n) => n.deleted_at === null && !n.is_hidden && n.id !== noteId);
           setSelectedNoteId(visible.length > 0 ? visible[0].id : null);
@@ -547,23 +591,27 @@ export function App() {
 
   const handleDeleteNoteById = useCallback(
     async (noteId: string) => {
+      const note = notes.find((n) => n.id === noteId);
       await noteService.softDeleteNote(noteId);
       const updatedNotes = await noteService.getAllNotes(true);
       setNotes(updatedNotes);
+      addToast({ type: "success", title: "Note moved to trash", message: note?.title || "Note" });
 
       if (selectedNoteId === noteId) {
         const active = updatedNotes.filter((n) => n.deleted_at === null);
         setSelectedNoteId(active.length > 0 ? active[0].id : null);
       }
     },
-    [selectedNoteId],
+    [selectedNoteId, notes],
   );
 
   const handleDeleteCurrentNote = async () => {
     if (!selectedNoteId) return;
+    const note = notes.find((n) => n.id === selectedNoteId);
     await noteService.softDeleteNote(selectedNoteId);
     const updatedNotes = await noteService.getAllNotes(true);
     setNotes(updatedNotes);
+    addToast({ type: "success", title: "Note moved to trash", message: note?.title || "Note" });
 
     const active = updatedNotes.filter((n) => n.deleted_at === null);
     if (active.length > 0) {
@@ -582,6 +630,7 @@ export function App() {
     if (duplicated) {
       setNotes((prev) => [duplicated, ...prev]);
       setSelectedNoteId(duplicated.id);
+      addToast({ type: "success", title: "Note duplicated", message: duplicated.title });
     }
   };
 
@@ -590,6 +639,8 @@ export function App() {
     const updated = await noteService.moveToCollection(selectedNoteId, collectionId);
     if (updated) {
       setNotes((prev) => prev.map((n) => (n.id === updated.id ? updated : n)));
+      const col = collections.find((c) => c.id === collectionId);
+      addToast({ type: "success", title: "Note moved", message: col ? `to ${col.name}` : "to No Collection" });
     }
   };
 
@@ -599,6 +650,7 @@ export function App() {
     if (restored) {
       const updatedNotes = await noteService.getAllNotes(true);
       setNotes(updatedNotes);
+      addToast({ type: "success", title: "Note restored", message: restored.title });
     }
   };
 
@@ -607,22 +659,26 @@ export function App() {
     const updatedNotes = await noteService.getAllNotes(true);
     setNotes(updatedNotes);
     setSelectedNoteId(null);
+    addToast({ type: "success", title: "Trash emptied", message: "All deleted notes removed permanently" });
   };
 
   const handleCreateCollection = async (name: string) => {
     const col = await collectionService.createCollection(name);
     setCollections((prev) => [...prev, col]);
     setFilter((prev) => ({ ...prev, section: "collection", collectionId: col.id }));
+    addToast({ type: "success", title: "Collection created", message: col.name });
   };
 
   const handleRenameCollection = async (id: string, name: string) => {
     const updated = await collectionService.renameCollection(id, name);
     if (updated) {
       setCollections((prev) => prev.map((c) => (c.id === id ? updated : c)));
+      addToast({ type: "success", title: "Collection renamed", message: updated.name });
     }
   };
 
   const handleDeleteCollection = async (id: string) => {
+    const col = collections.find((c) => c.id === id);
     await collectionService.deleteCollection(id);
     setCollections((prev) => prev.filter((c) => c.id !== id));
     if (filter.collectionId === id) {
@@ -631,6 +687,7 @@ export function App() {
     // Refresh notes because collection_id unset
     const updatedNotes = await noteService.getAllNotes(true);
     setNotes(updatedNotes);
+    addToast({ type: "success", title: "Collection deleted", message: col?.name || "Collection" });
   };
 
   // Export handlers
@@ -676,11 +733,13 @@ export function App() {
         setNotes((prev) => [newNote, ...prev]);
         setSelectedNoteId(newNote.id);
       }
+      addToast({ type: "success", title: "File imported", message: `"${title}" added to your notes` });
       if (isMobile) {
         setMobileScreen("editor");
       }
     } catch (err) {
       console.error("Failed to import file:", err);
+      addToast({ type: "error", title: "Import failed", message: "Could not read the file. Please try again." });
     }
   };
 
@@ -741,12 +800,21 @@ export function App() {
       } else if (isCmdOrCtrl && e.key === "3") {
         e.preventDefault();
         setFilter((prev) => ({ ...prev, section: "trash", collectionId: null }));
+      } else if (isCmdOrCtrl && e.shiftKey && e.key.toLowerCase() === "p") {
+        e.preventDefault();
+        setIsCommandPaletteOpen((prev) => !prev);
       }
     };
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [currentNote]);
+
+  const handleSearchFocus = useCallback(() => {
+    searchInputRef.current?.focus();
+    searchInputRef.current?.select();
+  }, []);
+
 
   // Linux-only persistent clipboard initialization & Tauri event listeners
   useEffect(() => {
@@ -814,6 +882,7 @@ export function App() {
         ? await clipboardService.searchHistory(clipboardSearchQuery)
         : await clipboardService.getHistory(500);
       setClipboardItems(updated);
+      addToast({ type: "success", title: "Copied to clipboard", message: item.content_text.slice(0, 60) });
     },
     [clipboardSearchQuery],
   );
@@ -875,6 +944,7 @@ export function App() {
       setNotes((prev) => [updated, ...prev]);
       setSelectedNoteId(updated.id);
       setFilter((prev) => ({ ...prev, section: "all", collectionId: null }));
+      addToast({ type: "success", title: "Clipboard saved as note", message: title });
     },
     [],
   );
@@ -966,6 +1036,7 @@ export function App() {
                     setIsSidebarCollapsed((prev) => !prev);
                   }
                 }}
+                isLoading={isDataLoading}
               />
             </div>
           )}
@@ -1039,6 +1110,8 @@ export function App() {
                   onDelete={handleDeleteCurrentNote}
                   onExport={handleExportNote}
                   onShare={() => setIsShareModalOpen(true)}
+                  onPrevNote={handlePrevNote}
+                  onNextNote={handleNextNote}
                   isMobile={false}
                   isZenMode={isZenMode}
                   onToggleZenMode={() => setIsZenMode((prev) => !prev)}
@@ -1047,12 +1120,18 @@ export function App() {
               )
             ) : (
               <div className="flex h-full flex-col items-center justify-center p-8 text-center text-[var(--text-muted)]">
-                <p className="text-sm">Select a note or create a new one to start writing.</p>
+                <div className="w-10 h-10 text-[var(--text-subtle)]">
+                  <Icon name="file_text" size={24} strokeWidth={1.6} />
+                </div>
+                <p className="mt-3 text-sm font-medium text-[var(--text-secondary)]">
+                  Select a note or create a new one to start writing.
+                </p>
                 <button
                   onClick={handleCreateNote}
-                  className="mt-4 rounded-md bg-[var(--accent)] px-4 py-2 text-xs font-medium text-[var(--accent-contrast)] hover:opacity-90"
+                  className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-[var(--accent)] px-4 py-2 text-[var(--accent-contrast)] text-xs font-medium hover:opacity-90 active:scale-95 transition-all cursor-pointer"
                 >
-                  Create New Note
+                  <Icon name="add" size={14} />
+                  <span>Create your first note</span>
                 </button>
               </div>
             )}
@@ -1071,6 +1150,7 @@ export function App() {
               onDeleteNote={handleDeleteNoteById}
               onTogglePinNote={handleTogglePinNoteById}
               onToggleHideNote={handleToggleHideNoteById}
+              isLoading={isDataLoading}
               onFilterSection={(sec) => {
                 if (sec === "archive") {
                   setFilter((prev) => ({ ...prev, section: "trash" }));
@@ -1119,6 +1199,8 @@ export function App() {
                   onExport={handleExportNote}
                   onShare={() => setIsShareModalOpen(true)}
                   onBack={() => setMobileScreen("notes")}
+                  onPrevNote={handlePrevNote}
+                  onNextNote={handleNextNote}
                   isMobile={true}
                   isReadOnly={filter.section === "trash"}
                   onCheckForUpdates={() => handleCheckForUpdates(true)}
@@ -1197,7 +1279,38 @@ export function App() {
             onClose={() => setIsShortcutsOpen(false)}
           />
         )}
+
+        {/* Command Palette */}
+        {isCommandPaletteOpen && (
+          <CommandPalette
+            isOpen={isCommandPaletteOpen}
+            onClose={() => setIsCommandPaletteOpen(false)}
+            onCreateNote={handleCreateNote}
+            onToggleZenMode={() => setIsZenMode((prev) => !prev)}
+            onOpenSettings={() => setIsSettingsOpen(true)}
+            onToggleSidebar={() => {
+              if (isCompactDesktop) {
+                setIsCompactSidebarOpen((prev) => !prev);
+              } else {
+                setIsSidebarCollapsed((prev) => !prev);
+              }
+            }}
+            onLockHiddenNotes={() => {
+              setFilter((prev) => ({
+                ...prev,
+                section: prev.section === "hidden" ? "all" : "hidden",
+              }));
+            }}
+            onSearchFocus={handleSearchFocus}
+            isZenMode={isZenMode}
+            isSidebarCollapsed={isSidebarCollapsed}
+            isHiddenLocked={filter.section === "hidden"}
+          />
+        )}
       </Suspense>
+
+      {/* Toast Notifications */}
+      <ToastContainer />
     </div>
   );
 }

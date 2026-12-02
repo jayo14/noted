@@ -15,6 +15,8 @@ interface FormatToolbarProps {
   isZenMode?: boolean;
   onToggleZenMode?: () => void;
   onCheckForUpdates?: () => void;
+  onPrevNote?: () => void;
+  onNextNote?: () => void;
 }
 
 export const FormatToolbar: React.FC<FormatToolbarProps> = ({
@@ -30,6 +32,8 @@ export const FormatToolbar: React.FC<FormatToolbarProps> = ({
   isZenMode = false,
   onToggleZenMode,
   onCheckForUpdates,
+  onPrevNote,
+  onNextNote,
 }) => {
   const [isStyleMenuOpen, setIsStyleMenuOpen] = useState(false);
   const [isMoreMenuOpen, setIsMoreMenuOpen] = useState(false);
@@ -325,6 +329,16 @@ export const FormatToolbar: React.FC<FormatToolbarProps> = ({
 
       {/* Right Controls matching Image 1: Pin, Share pill, More dots */}
       <div className="flex items-center gap-2 flex-shrink-0">
+        {onPrevNote && (
+          <button
+            onClick={onPrevNote}
+            disabled={!onPrevNote}
+            className="flex h-7 w-7 items-center justify-center rounded-md text-[var(--text-muted)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+            title="Previous note"
+          >
+            <Icon name="chevron_left" size={16} />
+          </button>
+        )}
         {onTogglePin && (
           <button
             onClick={onTogglePin}
@@ -347,6 +361,15 @@ export const FormatToolbar: React.FC<FormatToolbarProps> = ({
         >
           <span className="text-[12px]">Share</span>
         </button>
+        {onNextNote && (
+          <button
+            onClick={onNextNote}
+            className="flex h-7 w-7 items-center justify-center rounded-md text-[var(--text-muted)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+            title="Next note"
+          >
+            <Icon name="chevron_right" size={16} />
+          </button>
+        )}
 
         {/* Overflow Menu (Three vertical dots) */}
         <div className="relative" ref={moreMenuRef}>

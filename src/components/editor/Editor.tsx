@@ -35,6 +35,8 @@ interface EditorProps {
   isZenMode?: boolean;
   onToggleZenMode?: () => void;
   onCheckForUpdates?: () => void;
+  onPrevNote?: () => void;
+  onNextNote?: () => void;
 }
 
 export const Editor: React.FC<EditorProps> = ({

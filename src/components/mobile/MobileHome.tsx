@@ -41,6 +41,7 @@ interface MobileHomeProps {
   onOpenUpdateModal?: (info: UpdateInfo) => void;
   onCheckForUpdates?: () => Promise<void> | void;
   isCheckingUpdate?: boolean;
+  isLoading?: boolean;
 }
 
 export const MobileHome: React.FC<MobileHomeProps> = ({
@@ -58,6 +59,7 @@ export const MobileHome: React.FC<MobileHomeProps> = ({
   onOpenUpdateModal,
   onCheckForUpdates,
   isCheckingUpdate = false,
+  isLoading = false,
 }) => {
   const [filterPill, setFilterPill] = useState<"all" | "pinned" | "later" | "archive">("all");
   const [searchQuery, setSearchQuery] = useState("");
@@ -394,35 +396,58 @@ export const MobileHome: React.FC<MobileHomeProps> = ({
           </div>
         )}
 
-        {noteGroups.map((group) => (
-          <div key={group.title} className="space-y-2">
-            {/* Section Header (e.g. Yesterday, November) matching Image 2 */}
-            <h2 className="text-[20px] font-bold text-[var(--text-primary)] px-1 tracking-tight">
-              {group.title}
-            </h2>
-
-            {/* Inset Grouped Card */}
-            <MobileGroupedCard
-              notes={group.notes}
-              collections={collections}
-              onSelectNote={onSelectNote}
-              onRequestDelete={onDeleteNote ? (note) => setPendingDeleteNote(note) : undefined}
-              onTogglePin={onTogglePinNote ? (note) => onTogglePinNote(note.id) : undefined}
-              onHoldNote={onToggleHideNote ? (note) => setHeldNote(note) : undefined}
-              pendingDeleteNoteId={pendingDeleteNote?.id ?? null}
-            />
-          </div>
-        ))}
-
-        {filteredNotes.length === 0 && (
+        {isLoading && (
           <div className="flex flex-col items-center justify-center gap-2 py-24 text-center text-sm text-[var(--text-muted)] font-medium">
-            {searchQuery.trim() ? (
-              <Search size={24} strokeWidth={1.6} className="opacity-45" />
-            ) : (
-              <FileText size={24} strokeWidth={1.6} className="opacity-45" />
-            )}
-            <span>{searchQuery.trim() ? "No Matching Notes" : "No Notes"}</span>
+            <div className="h-4 w-24 rounded bg-[var(--bg-surface-hover)] animate-pulse" />
+            <div className="h-4 w-32 rounded bg-[var(--bg-surface-hover)] animate-pulse" />
+            <div className="h-4 w-48 rounded bg-[var(--bg-surface-hover)] animate-pulse" />
           </div>
+        )}
+        {!isLoading && filteredNotes.length === 0 && (
+          <div className="flex flex-col items-center justify-center gap-3 py-24 text-center text-sm text-[var(--text-muted)] font-medium">
+            {searchQuery.trim() ? (
+              <>
+                <Search size={28} strokeWidth={1.6} className="opacity-50" />
+                <span>No Matching Notes</span>
+                <span className="text-[12px]">Try adjusting your search terms</span>
+              </>
+            ) : (
+              <>
+                <FileText size={28} strokeWidth={1.6} className="opacity-50" />
+                <span>No Notes</span>
+                <button
+                  onClick={onCreateNote}
+                  className="mt-4 flex items-center gap-1.5 rounded-xl bg-[var(--accent)] px-4 py-2 text-[var(--accent-contrast)] text-xs font-medium hover:opacity-90 active:scale-95 transition-all cursor-pointer"
+                >
+                  <SquarePen size={16} strokeWidth={2.2} />
+                  <span>Create your first note</span>
+                </button>
+              </>
+            )}
+          </div>
+        )}
+        {!isLoading && filteredNotes.length > 0 && (
+          <>
+            {noteGroups.map((group) => (
+              <div key={group.title} className="space-y-2">
+                {/* Section Header (e.g. Yesterday, November) matching Image 2 */}
+                <h2 className="text-[20px] font-bold text-[var(--text-primary)] px-1 tracking-tight">
+                  {group.title}
+                </h2>
+
+                {/* Inset Grouped Card */}
+                <MobileGroupedCard
+                  notes={group.notes}
+                  collections={collections}
+                  onSelectNote={onSelectNote}
+                  onRequestDelete={onDeleteNote ? (note) => setPendingDeleteNote(note) : undefined}
+                  onTogglePin={onTogglePinNote ? (note) => onTogglePinNote(note.id) : undefined}
+                  onHoldNote={onToggleHideNote ? (note) => setHeldNote(note) : undefined}
+                  pendingDeleteNoteId={pendingDeleteNote?.id ?? null}
+                />
+              </div>
+            ))}
+          </>
         )}
       </div>
 

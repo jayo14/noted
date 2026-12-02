@@ -5,6 +5,7 @@ import { searchService } from "@/services/searchService";
 import { formatCompactRelativeTime } from "@/lib/utils";
 import { Icon } from "@/components/ui/Icon";
 import { settingsService, type NotesViewMode } from "@/services/settingsService";
+import { Skeleton } from "@/components/ui/Skeleton";
 
 interface NotesPanelProps {
   notes: Note[];
@@ -20,6 +21,7 @@ interface NotesPanelProps {
   searchInputRef?: React.RefObject<HTMLInputElement | null>;
   isSidebarCollapsed?: boolean;
   onToggleSidebar?: () => void;
+  isLoading?: boolean;
 }
 
 export const NotesPanel: React.FC<NotesPanelProps> = ({
@@ -33,6 +35,7 @@ export const NotesPanel: React.FC<NotesPanelProps> = ({
   searchInputRef: externalSearchRef,
   isSidebarCollapsed = false,
   onToggleSidebar,
+  isLoading = false,
 }) => {
   const internalSearchRef = useRef<HTMLInputElement>(null);
   const searchInputRef = externalSearchRef || internalSearchRef;
@@ -165,13 +168,57 @@ export const NotesPanel: React.FC<NotesPanelProps> = ({
             : "flex flex-col pt-1 pb-2"
         }`}
       >
-        {searchResults.length === 0 ? (
+        {isLoading ? (
+          <>
+            {viewMode === "grid" ? (
+              <div className="grid grid-cols-2 gap-2.5 p-3 content-start">
+                {[1, 2, 3, 4, 5, 6].map((i) => (
+                  <Skeleton key={i} className="min-h-[134px]" />
+                ))}
+              </div>
+            ) : (
+              <div className="flex flex-col pt-1 pb-2 space-y-1 p-3">
+                {[1, 2, 3, 4, 5].map((i) => (
+                  <Skeleton key={i} className="h-16" />
+                ))}
+              </div>
+            )}
+          </>
+        ) : searchResults.length === 0 ? (
           <div
             className={`${
               viewMode === "grid" ? "col-span-2" : ""
-            } p-6 text-center text-xs text-[var(--text-muted)]`}
+            } flex flex-col items-center justify-center p-12 text-center`}
           >
-            {filter.searchQuery ? "No matching notes found." : "No notes in this view."}
+            {filter.searchQuery ? (
+              <>
+                <div className="w-8 h-8 text-[var(--text-muted)]">
+                  <Icon name="search" size={18} strokeWidth={1.6} />
+                </div>
+                <p className="mt-3 text-xs font-medium text-[var(--text-secondary)]">
+                  No matching notes found
+                </p>
+                <p className="mt-1 text-xs text-[var(--text-muted)]">
+                  Try adjusting your search terms
+                </p>
+              </>
+            ) : (
+              <>
+                <div className="w-8 h-8 text-[var(--text-muted)]">
+                  <Icon name="file_text" size={18} strokeWidth={1.6} />
+                </div>
+                <p className="mt-3 text-xs font-medium text-[var(--text-secondary)]">
+                  No notes in this view
+                </p>
+                <button
+                  onClick={onCreateNote}
+                  className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-[var(--accent)] px-3.5 py-1.5 text-[var(--accent-contrast)] text-xs font-medium hover:opacity-90 active:scale-95 transition-all cursor-pointer"
+                >
+                  <Icon name="add" size={14} />
+                  <span>Create your first note</span>
+                </button>
+              </>
+            )}
           </div>
         ) : (
           searchResults.map((result) => (
@@ -200,3 +247,5 @@ export const NotesPanel: React.FC<NotesPanelProps> = ({
     </div>
   );
 };
+
+NotesPanel.displayName = "NotesPanel";
