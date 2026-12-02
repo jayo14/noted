@@ -452,11 +452,15 @@ export const ClipboardView: React.FC<ClipboardViewProps> = ({
                     </pre>
                   ) : item.content_type === "html" && item.content_html ? (
                     <div
-                      className="prose prose-sm dark:prose-invert max-w-none text-[13px] leading-relaxed text-[var(--text-primary)] max-h-48 overflow-hidden select-text [&_a]:underline [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5"
-                      dangerouslySetInnerHTML={{
-                        __html: sanitizeClipboardHtml(item.content_html),
-                      }}
-                    />
+                      className="relative overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] max-h-48 flex flex-col"
+                    >
+                      <div
+                        className="prose prose-sm dark:prose-invert max-w-none text-[13px] leading-relaxed text-[var(--text-primary)] select-text overflow-hidden [&_a]:underline [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5"
+                        dangerouslySetInnerHTML={{
+                          __html: sanitizeClipboardHtml(item.content_html),
+                        }}
+                      />
+                    </div>
                   ) : (
                     <p className="whitespace-pre-wrap break-words text-[13px] leading-relaxed text-[var(--text-primary)] line-clamp-6 select-text">
                       {item.content_text}

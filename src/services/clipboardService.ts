@@ -77,7 +77,18 @@ export function sanitizeClipboardHtml(html: string): string {
     .replace(/<(iframe|object|embed|form|meta|link)[^>]*>[\s\S]*?<\/\1>/gi, "")
     .replace(/<(iframe|object|embed|meta|link)[^>]*\/?>/gi, "")
     .replace(/\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, "")
-    .replace(/javascript:/gi, "");
+    .replace(/javascript:/gi, "")
+    .replace(/\s*position\s*:\s*(fixed|absolute|sticky)[^;]*/gi, "")
+    .replace(/\s*z-index\s*:\s*[^;]*/gi, "")
+    .replace(/\s*(top|left|right|bottom)\s*:\s*[^;]*/gi, "")
+    .replace(/\s*pointer-events\s*:\s*none[^;]*/gi, "")
+    .replace(/\s*overflow\s*:\s*(visible|hidden|scroll|auto)[^;]*/gi, "")
+    .replace(/\s*transform\s*:\s*[^;]*/gi, "")
+    .replace(/\s*filter\s*:\s*[^;]*/gi, "")
+    .replace(/\s*backdrop-filter\s*:\s*[^;]*/gi, "")
+    .replace(/\s*(width|height)\s*:\s*(100vw|100vh|100%)[^;]*/gi, "")
+    .replace(/\s*!important/gi, "")
+    .replace(/\sstyle\s*=\s*(["'])[^"']*\1/gi, "");
 }
 
 function isTauriRuntime(): boolean {
