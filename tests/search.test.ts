@@ -159,4 +159,47 @@ describe("SearchService", () => {
     expect(results[0].note.id).toBe("note-1"); // pinned
     expect(results[1].note.title).toBe("Grocery Checklist");
   });
+
+  it("matches partial words in note title", () => {
+    const results = searchService.filterNotes(mockNotes, {
+      section: "all",
+      collectionId: null,
+      searchQuery: "archi", // part of "architecture"
+    });
+
+    expect(results.length).toBe(1);
+    expect(results[0].note.id).toBe("note-1");
+  });
+
+  it("matches any word from a group of words", () => {
+    const results = searchService.filterNotes(mockNotes, {
+      section: "all",
+      collectionId: null,
+      searchQuery: "architecture oat", // "architecture" matches note-1 title/body, "oat" matches note-2 body
+    });
+
+    expect(results.length).toBe(2);
+  });
+
+  it("shows a snippet for partial-word body matches", () => {
+    const results = searchService.filterNotes(mockNotes, {
+      section: "all",
+      collectionId: null,
+      searchQuery: "Espresso", // partial body match on "Espresso beans"
+    });
+
+    expect(results.length).toBe(1);
+    expect(results[0].snippet).toContain("Espresso");
+  });
+
+  it("matches partial words deep in structured content body", () => {
+    const results = searchService.filterNotes(mockNotes, {
+      section: "all",
+      collectionId: null,
+      searchQuery: "sqlite", // part of "SQLite"
+    });
+
+    expect(results.length).toBe(1);
+    expect(results[0].note.id).toBe("note-1");
+  });
 });
