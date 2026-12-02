@@ -3,6 +3,34 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @layer base {
+/* ==========================================================================
+   Local Fonts — self-hosted, no external loading
+   ========================================================================== */
+
+/* San Francisco (Apple) is a proprietary system font and is not legally
+   redistributable for web self-hosting. It is used here via the system font
+   stack (-apple-system, BlinkMacSystemFont), which renders San Francisco on
+   Apple devices natively without any external download. Place local font files
+   in src/assets/fonts/ and uncomment the @font-face blocks below to self-host
+   any additional fonts. */
+
+/* Example — uncomment and add your font files to src/assets/fonts/:
+@font-face {
+  font-family: "San Francisco";
+  src: url("../assets/fonts/SF-Pro-Display-Variable.ttf") format("truetype-variations");
+  font-weight: 1 1000;
+  font-stretch: 75% 100%;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Newsreader";
+  src: url("../assets/fonts/Newsreader-VariableFont_wght.ttf") format("truetype-variations");
+  font-weight: 1 1000;
+  font-display: swap;
+}
+*/
+
   :root {
     --bg-window: #faf6f2;
     --bg-app: #faf6f2;
@@ -52,17 +80,17 @@
   }
 
   :root {
-    --noted-font-family: "Newsreader", Georgia, Cambria, "Times New Roman", serif;
+    --noted-font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     --noted-editor-font-size: 1rem;
     --noted-editor-line-height: 1.7;
   }
 
   html[data-font-family="serif"] {
-    --noted-font-family: "Newsreader", Georgia, Cambria, "Times New Roman", serif;
+    --noted-font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Serif", serif;
   }
 
   html[data-font-family="sans"] {
-    --noted-font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --noted-font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   }
 
   html[data-font-family="mono"] {
@@ -125,11 +153,11 @@
 
 /* Typography classes */
 .font-serif-title {
-  font-family: "Newsreader", "Playfair Display", Georgia, Cambria, "Times New Roman", serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Serif", serif;
 }
 
 .font-sans-title {
-  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 
 .font-mono-title {
@@ -142,7 +170,7 @@
 .font-sans .tiptap p,
 .font-sans .tiptap blockquote,
 .font-sans-title {
-  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 
 .font-serif .tiptap h1,
@@ -151,7 +179,7 @@
 .font-serif .tiptap p,
 .font-serif .tiptap blockquote,
 .font-serif-title {
-  font-family: "Newsreader", Georgia, Cambria, "Times New Roman", serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Serif", serif;
 }
 
 .font-mono .tiptap h1,
