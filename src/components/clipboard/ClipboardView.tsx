@@ -392,7 +392,7 @@ export const ClipboardView: React.FC<ClipboardViewProps> = ({
                       onClick={(e) => e.stopPropagation()}
                     >
                       <button
-                        onClick={() => handleCopy(item)}
+                        onClick={() => void handleCopy(item)}
                         className="flex h-7 w-7 items-center justify-center rounded-lg text-[var(--text-muted)] hover:bg-[var(--bg-surface-active)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
                         title="Copy to clipboard"
                       >

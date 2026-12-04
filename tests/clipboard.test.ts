@@ -129,4 +129,56 @@ describe("Linux Persistent Clipboard Service", () => {
     expect(remaining).toHaveLength(1);
     expect(remaining[0].id).toBe(itemA!.id);
   });
+
+  it("clearUnpinned never deletes pinned items from the IndexedDB in-memory store", async () => {
+    const storage = await getStorageAdapter();
+
+    // Record three items
+    const pinned = await clipboardService.recordIncomingItem({
+      contentType: "text",
+      contentText: "my pinned secret",
+      contentHtml: null,
+      imagePath: null,
+      imageWidth: null,
+      imageHeight: null,
+      contentHash: "pinned-idb-hash",
+    });
+    await clipboardService.recordIncomingItem({
+      contentType: "text",
+      contentText: "unpinned one",
+      contentHtml: null,
+      imagePath: null,
+      imageWidth: null,
+      imageHeight: null,
+      contentHash: "unpinned-idb-hash-1",
+    });
+    await clipboardService.recordIncomingItem({
+      contentType: "text",
+      contentText: "unpinned two",
+      contentHtml: null,
+      imagePath: null,
+      imageWidth: null,
+      imageHeight: null,
+      contentHash: "unpinned-idb-hash-2",
+    });
+
+    expect(pinned).not.toBeNull();
+    await clipboardService.togglePin(pinned!.id);
+
+    // Confirm pin took effect
+    const before = await clipboardService.getHistory();
+    expect(before.find((i) => i.id === pinned!.id)?.is_pinned).toBe(true);
+    expect(before).toHaveLength(3);
+
+    // Call clearUnpinned directly on the storage adapter to exercise IndexedDB path
+    const imagePaths = await storage.clearUnpinnedClipboard!();
+    expect(imagePaths).toHaveLength(0); // no image paths in this batch
+
+    // Pinned item must survive; unpinned items must be gone
+    const after = await clipboardService.getHistory();
+    expect(after).toHaveLength(1);
+    expect(after[0].id).toBe(pinned!.id);
+    expect(after[0].is_pinned).toBe(true);
+    expect(after[0].content_text).toBe("my pinned secret");
+  });
 });

@@ -609,18 +609,21 @@ export class IndexedDBAdapter implements DatabaseAdapter {
     }
 
     const rows = await this.getAllClipboardItems();
-    const imagePaths = rows
-      .filter((i) => !i.is_pinned && i.image_path)
-      .map((i) => i.image_path)
-      .filter((p): p is string => Boolean(p));
+    const unpinned = rows.filter((i) => !i.is_pinned);
+    const imagePaths = unpinned
+      .filter((i) => i.image_path)
+      .map((i) => i.image_path as string);
 
-    await new Promise<void>((resolve, reject) => {
-      const store = this.getStore("clipboard", "readwrite");
-      if (!store) return resolve();
-      const request = store.clear();
-      request.onsuccess = () => resolve();
-      request.onerror = () => reject(request.error);
-    });
+    for (const item of unpinned) {
+      await new Promise<void>((resolve, reject) => {
+        const store = this.getStore("clipboard", "readwrite");
+        if (!store) return resolve();
+        const request = store.delete(item.id);
+        request.onsuccess = () => resolve();
+        request.onerror = () => reject(request.error);
+      });
+    }
+
     return imagePaths;
   }
 

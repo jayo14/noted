@@ -96,6 +96,7 @@ export function App() {
   const [clipboardItems, setClipboardItems] = useState<ClipboardItem[]>([]);
   const [isClipboardPaused, setIsClipboardPaused] = useState(false);
   const [clipboardSearchQuery, setClipboardSearchQuery] = useState("");
+  const clipboardSearchQueryRef = useRef("");
   const [clipboardAutoFocus, setClipboardAutoFocus] = useState(false);
 
   useEffect(() => {
@@ -840,8 +841,9 @@ export function App() {
           "clipboard://new-item",
           async (event) => {
             await clipboardService.recordIncomingItem(event.payload);
-            const updated = clipboardSearchQuery.trim()
-              ? await clipboardService.searchHistory(clipboardSearchQuery)
+            const q = clipboardSearchQueryRef.current;
+            const updated = q.trim()
+              ? await clipboardService.searchHistory(q)
               : await clipboardService.getHistory(500);
             if (active) setClipboardItems(updated);
           },
@@ -869,6 +871,7 @@ export function App() {
 
   const handleClipboardSearch = useCallback(async (query: string) => {
     setClipboardSearchQuery(query);
+    clipboardSearchQueryRef.current = query;
     const results = query.trim()
       ? await clipboardService.searchHistory(query)
       : await clipboardService.getHistory(500);
@@ -877,12 +880,17 @@ export function App() {
 
   const handleCopyClipboardItem = useCallback(
     async (item: ClipboardItem) => {
-      await clipboardService.copyToSystem(item);
-      const updated = clipboardSearchQuery.trim()
-        ? await clipboardService.searchHistory(clipboardSearchQuery)
-        : await clipboardService.getHistory(500);
-      setClipboardItems(updated);
-      addToast({ type: "success", title: "Copied to clipboard", message: item.content_text.slice(0, 60) });
+      try {
+        await clipboardService.copyToSystem(item);
+        const updated = clipboardSearchQuery.trim()
+          ? await clipboardService.searchHistory(clipboardSearchQuery)
+          : await clipboardService.getHistory(500);
+        setClipboardItems(updated);
+        addToast({ type: "success", title: "Copied to clipboard", message: item.content_text.slice(0, 60) });
+      } catch (err) {
+        console.error("[Clipboard] Failed to copy item:", err);
+        addToast({ type: "error", title: "Copy failed", message: err instanceof Error ? err.message : "Could not write to clipboard." });
+      }
     },
     [clipboardSearchQuery],
   );
