@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useMemo, lazy, Suspense } from "react";
+import React, { useState, useEffect, useCallback, useMemo, lazy, Suspense, useRef } from "react";
 import type { Note, Collection, NavSection, FilterState, ThemePreference, NoteStats, ClipboardItem } from "@/types";
 import { noteService } from "@/services/noteService";
 import { collectionService } from "@/services/collectionService";
