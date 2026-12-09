@@ -1,9 +1,9 @@
 import React, { useState, useMemo, useRef, useEffect, useCallback } from "react";
+import React, { useState, useMemo, useRef, useEffect, useCallback } from "react";
 import type { ClipboardCategory, ClipboardItem } from "@/types";
 import { Icon } from "@/components/ui/Icon";
 import { sanitizeClipboardHtml } from "@/services/clipboardService";
 import { formatCompactRelativeTime } from "@/lib/utils";
-import { convertFileSrc } from "@tauri-apps/api/core";
 
 interface ClipboardViewProps {
   items: ClipboardItem[];
@@ -16,6 +16,7 @@ interface ClipboardViewProps {
   onClearUnpinned: () => Promise<void>;
   onTogglePause: () => Promise<void>;
   onSaveAsNote: (item: ClipboardItem) => Promise<void>;
+  onRefresh?: () => Promise<void>;
   autoFocusSearch?: boolean;
   isSidebarCollapsed?: boolean;
   onToggleSidebar?: () => void;
@@ -43,16 +44,25 @@ const FILTER_CHIPS: { id: FilterChip; label: string; icon: string }[] = [
   { id: "command", label: "Commands", icon: "terminal" },
 ];
 
+// Lazily resolved reference to Tauri's convertFileSrc — populated on first use
+// only when running inside a Tauri WebView. In browser/web mode it stays null
+// so we just return the path string directly (no local filesystem paths in web).
+let _convertFileSrc: ((path: string) => string) | null = null;
+let _fileSrcResolved = false;
+
 function resolveImageSrc(path: string | null): string {
   if (!path) return "";
-  try {
-    if (typeof window !== "undefined" && "__TAURI_INTERNALS__" in window) {
-      return convertFileSrc(path);
-    }
-  } catch {
-    // Fallback below
+  if (typeof window === "undefined" || !("__TAURI_INTERNALS__" in window)) {
+    return path;
   }
-  return path;
+  if (!_fileSrcResolved) {
+    _fileSrcResolved = true;
+    // Kick off a one-time async load; subsequent renders will use the cached fn.
+    import("@tauri-apps/api/core")
+      .then((m) => { _convertFileSrc = m.convertFileSrc; })
+      .catch(() => { /* Tauri not available */ });
+  }
+  return _convertFileSrc ? _convertFileSrc(path) : path;
 }
 
 export const ClipboardView: React.FC<ClipboardViewProps> = ({
@@ -208,7 +218,7 @@ export const ClipboardView: React.FC<ClipboardViewProps> = ({
                   {searchQuery.trim()
                     ? `${filteredItems.length} matching ${filteredItems.length === 1 ? "item" : "items"}`
                     : `${items.length} ${items.length === 1 ? "item" : "items"}`}{" "}
-                  · Persisted locally (500 unpinned max) · Super+V
+                  · Persisted locally (500 unpinned max)
                 </p>
               </div>
             </div>
@@ -241,6 +251,16 @@ export const ClipboardView: React.FC<ClipboardViewProps> = ({
                   <span>Clear Unpinned</span>
                 </button>
               )}
+              {onRefresh && (
+                <button
+                  onClick={onRefresh}
+                  className="flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-transparent px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+                  title="Refresh clipboard history"
+                >
+                  <Icon name="refresh" size={14} />
+                  <span>Refresh</span>
+                </button>
+              )}
             </div>
           </div>
 
@@ -262,7 +282,7 @@ export const ClipboardView: React.FC<ClipboardViewProps> = ({
                 }
               }}
               placeholder="Search everything you've copied..."
-              className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] py-2.5 pl-10 pr-40 text-xs text-[var(--text-primary)] placeholder-[var(--text-muted)] outline-none focus:border-[var(--border-strong)] transition-colors"
+              className="w-full liquid-glass-input rounded-xl py-2.5 pl-10 pr-40 text-xs text-[var(--text-primary)] placeholder-[var(--text-muted)] outline-none focus:border-[var(--border-strong)] transition-colors"
             />
             <div className="absolute right-3 flex items-center gap-2">
               {searchQuery ? (
@@ -327,7 +347,7 @@ export const ClipboardView: React.FC<ClipboardViewProps> = ({
               <p className="mt-1 text-xs text-[var(--text-muted)]">
                 {searchQuery
                   ? "Try a different search keyword or filter."
-                  : "Copy any text, link, code, or image on Linux and it will appear here automatically."}
+                  : "Copy any text, link, code, or color and it will appear here automatically."}
               </p>
             </div>
           ) : (

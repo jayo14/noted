@@ -817,13 +817,28 @@ export function App() {
   }, []);
 
 
-  // Linux-only persistent clipboard initialization & Tauri event listeners
+  // Clipboard initialization — works in Tauri (Linux, persistent daemon) AND in
+  // web/browser mode (IndexedDB + document copy-event interception).
   useEffect(() => {
     let active = true;
     const unlisteners: Array<() => void> = [];
 
     (async () => {
-      const supported = await isLinuxClipboardSupported();
+      const isTauri =
+        typeof window !== "undefined" &&
+        Boolean((window as unknown as { __TAURI_INTERNALS__?: unknown }).__TAURI_INTERNALS__);
+
+      let supported = false;
+
+      if (isTauri) {
+        // On Tauri Linux, the native clipboard daemon provides history
+        supported = await isLinuxClipboardSupported();
+      } else {
+        // In web/browser mode the storage adapter (IndexedDB) has full clipboard
+        // support, so we always enable the panel and intercept copy events ourselves.
+        supported = true;
+      }
+
       if (!active || !supported) return;
       setIsClipboardSupported(true);
 
@@ -835,31 +850,116 @@ export function App() {
       setClipboardItems(initialHistory);
       setIsClipboardPaused(paused);
 
-      try {
-        const { listen } = await import("@tauri-apps/api/event");
-        const unlistenNew = await listen<IncomingClipboardPayload>(
-          "clipboard://new-item",
-          async (event) => {
-            await clipboardService.recordIncomingItem(event.payload);
+      if (isTauri) {
+        // Tauri: listen for native clipboard daemon events
+        try {
+          const { listen } = await import("@tauri-apps/api/event");
+          const unlistenNew = await listen<IncomingClipboardPayload>(
+            "clipboard://new-item",
+            async (event) => {
+              await clipboardService.recordIncomingItem(event.payload);
+              const q = clipboardSearchQueryRef.current;
+              const updated = q.trim()
+                ? await clipboardService.searchHistory(q)
+                : await clipboardService.getHistory(500);
+              if (active) setClipboardItems(updated);
+            },
+          );
+          const unlistenOpen = await listen("clipboard://open-view", () => {
+            if (!active) return;
+            setIsZenMode(false);
+            setClipboardAutoFocus(true);
+            setFilter((prev) => ({ ...prev, section: "clipboard", collectionId: null }));
+          });
+          const unlistenPaused = await listen<boolean>("clipboard://paused-changed", (event) => {
+            if (active) setIsClipboardPaused(Boolean(event.payload));
+          });
+          unlisteners.push(unlistenNew, unlistenOpen, unlistenPaused);
+        } catch (err) {
+          console.warn("[Clipboard] Failed to attach Tauri listeners:", err);
+        }
+      } else {
+        // Web/browser mode: intercept the native document 'copy' event and record
+        // what the user copied into the IndexedDB-backed clipboard history.
+        const handleCopy = async () => {
+          if (!active) return;
+          try {
+            // Give the browser a tick to populate the clipboard
+            await new Promise((r) => setTimeout(r, 50));
+            let text = "";
+            let html: string | null = null;
+            let contentType: "text" | "html" = "text";
+
+            if (navigator.clipboard?.readText) {
+              try {
+                text = await navigator.clipboard.readText();
+              } catch {
+                // Clipboard readText requires focus & permission — may fail silently
+              }
+            }
+
+            // Try reading rich HTML if clipboard items API is available
+            if (navigator.clipboard && "read" in navigator.clipboard) {
+              try {
+                // @ts-ignore — ClipboardItem.types not in all TS libs
+                const clipItems = await (navigator.clipboard as any).read();
+                for (const clipItem of clipItems) {
+                  if (clipItem.types.includes("text/html")) {
+                    const blob = await clipItem.getType("text/html");
+                    html = await blob.text();
+                    contentType = "html";
+                  }
+                  if (!text && clipItem.types.includes("text/plain")) {
+                    const blob = await clipItem.getType("text/plain");
+                    text = await blob.text();
+                  }
+                }
+              } catch {
+                // permission denied or API not available — text from readText is enough
+              }
+            }
+
+            if (!text.trim()) return;
+
+            // Build a simple SHA-256-like hash using btoa to deduplicate entries
+            const hashInput = text.slice(0, 512);
+            let contentHash: string;
+            try {
+              const buf = await crypto.subtle.digest(
+                "SHA-256",
+                new TextEncoder().encode(hashInput),
+              );
+              contentHash = Array.from(new Uint8Array(buf))
+                .map((b) => b.toString(16).padStart(2, "0"))
+                .join("")
+                .slice(0, 16);
+            } catch {
+              contentHash = btoa(hashInput).slice(0, 16);
+            }
+
+            const payload: IncomingClipboardPayload = {
+              contentType,
+              contentText: text,
+              contentHtml: html,
+              imagePath: null,
+              imageWidth: null,
+              imageHeight: null,
+              contentHash,
+            };
+
+            await clipboardService.recordIncomingItem(payload);
             const q = clipboardSearchQueryRef.current;
             const updated = q.trim()
               ? await clipboardService.searchHistory(q)
               : await clipboardService.getHistory(500);
             if (active) setClipboardItems(updated);
-          },
-        );
-        const unlistenOpen = await listen("clipboard://open-view", () => {
-          if (!active) return;
-          setIsZenMode(false);
-          setClipboardAutoFocus(true);
-          setFilter((prev) => ({ ...prev, section: "clipboard", collectionId: null }));
-        });
-        const unlistenPaused = await listen<boolean>("clipboard://paused-changed", (event) => {
-          if (active) setIsClipboardPaused(Boolean(event.payload));
-        });
-        unlisteners.push(unlistenNew, unlistenOpen, unlistenPaused);
-      } catch (err) {
-        console.warn("[Clipboard] Failed to attach Tauri listeners:", err);
+          } catch (err) {
+            console.warn("[Clipboard] Failed to record web copy event:", err);
+          }
+        };
+
+        document.addEventListener("copy", handleCopy);
+        unlisteners.push(() => document.removeEventListener("copy", handleCopy));
       }
     })();
 
@@ -877,6 +977,14 @@ export function App() {
       : await clipboardService.getHistory(500);
     setClipboardItems(results);
   }, []);
+
+  const handleRefreshClipboard = useCallback(async () => {
+    const q = clipboardSearchQuery.trim();
+    const updated = q.trim()
+      ? await clipboardService.searchHistory(q)
+      : await clipboardService.getHistory(500);
+    setClipboardItems(updated);
+  }, [clipboardSearchQuery]);
 
   const handleCopyClipboardItem = useCallback(
     async (item: ClipboardItem) => {
@@ -1064,6 +1172,7 @@ export function App() {
                   onClearUnpinned={handleClearUnpinnedClipboard}
                   onTogglePause={handleToggleClipboardPause}
                   onSaveAsNote={handleSaveClipAsNote}
+                  onRefresh={handleRefreshClipboard}
                   autoFocusSearch={clipboardAutoFocus}
                   isSidebarCollapsed={isCompactDesktop ? !isCompactSidebarOpen : isSidebarCollapsed}
                   onToggleSidebar={() => {
