@@ -46,6 +46,8 @@ fi
 
 RELEASE_JSON="$(curl -fsSL "${API_URL}")"
 
+echo "==> Architecture: ${ARCH} | Version: ${VERSION}"
+
 DEB_URL="$(resolve_asset_url "deb")"
 APPIMAGE_URL="$(resolve_asset_url "appimage")"
 
