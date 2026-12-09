@@ -857,12 +857,16 @@ export function App() {
           const unlistenNew = await listen<IncomingClipboardPayload>(
             "clipboard://new-item",
             async (event) => {
-              await clipboardService.recordIncomingItem(event.payload);
-              const q = clipboardSearchQueryRef.current;
-              const updated = q.trim()
-                ? await clipboardService.searchHistory(q)
-                : await clipboardService.getHistory(500);
-              if (active) setClipboardItems(updated);
+              try {
+                await clipboardService.recordIncomingItem(event.payload);
+                const q = clipboardSearchQueryRef.current;
+                const updated = q.trim()
+                  ? await clipboardService.searchHistory(q)
+                  : await clipboardService.getHistory(500);
+                if (active) setClipboardItems(updated);
+              } catch (err) {
+                console.warn("[Clipboard] Failed to record incoming item:", err);
+              }
             },
           );
           const unlistenOpen = await listen("clipboard://open-view", () => {
