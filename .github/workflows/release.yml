@@ -22,7 +22,7 @@ jobs:
         include:
           - platform: "ubuntu-22.04"
             target_os: "linux"
-            args: "--bundles deb"
+            args: "--bundles deb,appimage"
           - platform: "windows-latest"
             target_os: "windows"
             args: "--bundles nsis"
