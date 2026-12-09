@@ -41,8 +41,9 @@ export class SearchService {
           (n) => n.updated_at.slice(0, 10) === todayIso || n.created_at.slice(0, 10) === todayIso,
         );
       } else if (section === "archive") {
-        // Notes marked as archived or without active collection
-        scopedNotes = activeNotes.filter((n) => n.collection_id === "archive" || n.is_pinned === false);
+        // "archive" section: notes that are soft-deleted (deleted_at !== null).
+        // This mirrors what the mobile "Trash" button maps to.
+        scopedNotes = notes.filter((n) => n.deleted_at !== null && !n.is_hidden);
       } else if (section === "collection" && collectionId) {
         scopedNotes = activeNotes.filter((n) => n.collection_id === collectionId);
       } else {
