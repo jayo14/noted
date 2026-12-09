@@ -22,10 +22,10 @@ jobs:
         include:
           - platform: "ubuntu-22.04"
             target_os: "linux"
-            args: "--bundles deb,appimage"
+            args: "--bundles deb"
           - platform: "windows-latest"
             target_os: "windows"
-            args: "--bundles nsis,msi"
+            args: "--bundles nsis"
 
     runs-on: ${{ matrix.platform }}
 
@@ -83,7 +83,7 @@ jobs:
         with:
           tagName: ${{ github.ref_name || inputs.release_tag }}
           releaseName: "Noted ${{ github.ref_name || inputs.release_tag }}"
-          releaseBody: "Automated release of Noted for Linux (.deb, .AppImage), Windows (.exe, .msi), and Android (.apk)."
+          releaseBody: "Automated release of Noted v${{ github.ref_name || inputs.release_tag }} — Linux (.deb), Windows (.exe NSIS installer), and Android (.apk)."
           releaseDraft: false
           prerelease: false
           args: ${{ matrix.args }}
@@ -147,7 +147,7 @@ jobs:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD || 'notedandroid2026' }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD || 'notedandroid2026' }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS || 'noted' }}
-        run: pnpm package:android
+        run: pnpm package:android:apk
 
       - name: Verify Signed APKs
         run: |
@@ -169,7 +169,6 @@ jobs:
           name: noted-android
           path: |
             src-tauri/gen/android/app/build/outputs/apk/**/app-*-release.apk
-            src-tauri/gen/android/app/build/outputs/bundle/**/*.aab
           if-no-files-found: error
 
       - name: Upload Android packages to release
@@ -178,6 +177,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           TARGET_TAG="${{ inputs.release_tag != '' && inputs.release_tag || github.ref_name }}"
-          find src-tauri/gen/android/app/build/outputs \
-            -type f \( -name 'app-*-release.apk' -o -name '*.aab' \) \
+          find src-tauri/gen/android/app/build/outputs/apk \
+            -type f -name 'app-*-release.apk' \
             -print0 | xargs -0 gh release upload "${TARGET_TAG}" --clobber
