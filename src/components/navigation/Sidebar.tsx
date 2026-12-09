@@ -136,7 +136,7 @@ export const Sidebar: React.FC<SidebarProps> = React.memo(({
             onClick={() => onSelectSection("all")}
             className={`flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors ${
               isNavActive("all")
-                ? "bg-[var(--bg-surface-active)] font-semibold text-[var(--text-primary)]"
+                ? "liquid-glass-panel bg-[var(--bg-surface-active)] font-semibold text-[var(--text-primary)] shadow-xs"
                 : "text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)]"
             }`}
           >
@@ -152,7 +152,7 @@ export const Sidebar: React.FC<SidebarProps> = React.memo(({
             onClick={() => onSelectSection("pinned")}
             className={`flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors ${
               isNavActive("pinned")
-                ? "bg-[var(--bg-surface-active)] font-semibold text-[var(--text-primary)]"
+                ? "liquid-glass-panel bg-[var(--bg-surface-active)] font-semibold text-[var(--text-primary)] shadow-xs"
                 : "text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)]"
             }`}
           >
@@ -168,7 +168,7 @@ export const Sidebar: React.FC<SidebarProps> = React.memo(({
             onClick={() => onSelectSection("today")}
             className={`flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors ${
               isNavActive("today")
-                ? "bg-[var(--bg-surface-active)] font-semibold text-[var(--text-primary)]"
+                ? "liquid-glass-panel bg-[var(--bg-surface-active)] font-semibold text-[var(--text-primary)] shadow-xs"
                 : "text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)]"
             }`}
           >
@@ -183,7 +183,7 @@ export const Sidebar: React.FC<SidebarProps> = React.memo(({
             onClick={() => onSelectSection("archive")}
             className={`flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors ${
               isNavActive("archive")
-                ? "bg-[var(--bg-surface-active)] font-semibold text-[var(--text-primary)]"
+                ? "liquid-glass-panel bg-[var(--bg-surface-active)] font-semibold text-[var(--text-primary)] shadow-xs"
                 : "text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)]"
             }`}
           >
@@ -198,7 +198,7 @@ export const Sidebar: React.FC<SidebarProps> = React.memo(({
             onClick={() => onSelectSection("trash")}
             className={`flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors ${
               isNavActive("trash")
-                ? "bg-[var(--bg-surface-active)] font-semibold text-[var(--text-primary)]"
+                ? "liquid-glass-panel bg-[var(--bg-surface-active)] font-semibold text-[var(--text-primary)] shadow-xs"
                 : "text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)]"
             }`}
           >
@@ -208,13 +208,13 @@ export const Sidebar: React.FC<SidebarProps> = React.memo(({
             </div>
           </button>
 
-          {/* Clipboard (Linux Desktop Only) */}
+          {/* Clipboard (shown when supported) */}
           {showClipboard && (
             <button
               onClick={() => onSelectSection("clipboard")}
               className={`flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors ${
                 isNavActive("clipboard")
-                  ? "bg-[var(--bg-surface-active)] font-semibold text-[var(--text-primary)]"
+                  ? "liquid-glass-panel bg-[var(--bg-surface-active)] font-semibold text-[var(--text-primary)] shadow-xs"
                   : "text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)]"
               }`}
             >
@@ -299,7 +299,7 @@ export const Sidebar: React.FC<SidebarProps> = React.memo(({
                       onClick={() => onSelectSection("collection", coll.id)}
                       className={`flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors ${
                         isActive
-                          ? "bg-[var(--bg-surface-active)] font-semibold text-[var(--text-primary)]"
+                          ? "liquid-glass-panel bg-[var(--bg-surface-active)] font-semibold text-[var(--text-primary)] shadow-xs"
                           : "text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)]"
                       }`}
                     >
@@ -340,7 +340,7 @@ export const Sidebar: React.FC<SidebarProps> = React.memo(({
       {/* Sidebar Footer: Synced Status Card + Settings Button matching Image 0 */}
       <div className="flex flex-col gap-2 pt-2">
         {/* Synced Card */}
-        <div className="flex items-center justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2.5 text-xs shadow-2xs">
+        <div className="liquid-glass-card flex items-center justify-between rounded-xl p-2.5 text-xs">
           <div className="flex items-center gap-2.5">
             <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--bg-editor)] text-[var(--text-muted)] border border-[var(--border-subtle)]">
               <Icon name="cloud_done" size={17} />
