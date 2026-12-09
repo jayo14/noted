@@ -46,24 +46,13 @@ fi
 
 RELEASE_JSON="$(curl -fsSL "${API_URL}")"
 
-DEB_URL="$(
-  printf '%s' "${RELEASE_JSON}" \
-    | grep -oE 'https://[^"]+_amd64\.deb' \
-    | head -n 1 || true
-)"
-APPIMAGE_URL="$(
-  printf '%s' "${RELEASE_JSON}" \
-    | grep -oE 'https://[^"]+\.AppImage' \
-    | head -n 1 || true
-)"
+DEB_URL="$(resolve_asset_url "deb")"
+APPIMAGE_URL="$(resolve_asset_url "appimage")"
 
 if [[ -z "${DEB_URL}" && -z "${APPIMAGE_URL}" ]]; then
   echo "Error: No installable Linux asset (.deb or .AppImage) found in release '${VERSION}'."
   echo "Published assets:"
-  printf '%s\n' "${RELEASE_JSON}" \
-    | grep -oE '"browser_download_url": *"https://[^"]+"' \
-    | grep -oE 'https://[^"]+' \
-    | sed 's/^/  - /' || true
+  list_release_assets
   exit 1
 fi
 
@@ -73,6 +62,36 @@ TMP_DIR="$(mktemp -d)"
 trap 'rm -rf "${TMP_DIR}"' EXIT
 
 EXEC_PATH=""
+
+# resolve_asset_url <kind>  —  prints the browser_download_url for the first
+# release asset matching the given Linux package kind (deb or appimage).
+resolve_asset_url() {
+  local kind="$1"
+  case "${kind}" in
+    deb)
+      printf '%s' "${RELEASE_JSON}" \
+        | grep -oE 'https://[^"]+_amd64\.deb' \
+        | head -n 1 || true
+      ;;
+    appimage)
+      printf '%s' "${RELEASE_JSON}" \
+        | grep -oE 'https://[^"]+\.AppImage' \
+        | head -n 1 || true
+      ;;
+    *)
+      return 1 ;;
+  esac
+}
+
+# list_release_assets  —  prints every browser_download_url in the release.
+list_release_assets() {
+  printf '%s
+' "${RELEASE_JSON}" \
+    | grep -oE '"browser_download_url": *"https://[^"]+"' \
+    | grep -oE 'https://[^"]+' \
+    | sed 's/^/  - /' || true
+}
+
 
 install_deb() {
   local deb_url="$1"
