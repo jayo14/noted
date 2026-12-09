@@ -111,10 +111,10 @@ install_deb() {
   fi
 
   local can_pkg=false
-  if [[ "${EUID:-$(id -u)}" -eq 0 ]]; then
-    can_pkg=true
-  elif command -v sudo >/dev/null 2>&1; then
-    can_pkg=true
+  if [[ "${EUID:-$(id -u)}" -eq 0 ]] || command -v sudo >/dev/null 2>&1; then
+    if command -v dpkg >/dev/null 2>&1; then
+      can_pkg=true
+    fi
   fi
 
   if [[ "${can_pkg}" == "true" ]]; then
