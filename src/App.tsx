@@ -843,8 +843,8 @@ export function App() {
       setIsClipboardSupported(true);
 
       const [initialHistory, paused] = await Promise.all([
-        clipboardService.getHistory(500),
-        clipboardService.isPaused(),
+        clipboardService.getHistory(500).catch(() => [] as any),
+        clipboardService.isPaused().catch(() => false),
       ]);
       if (!active) return;
       setClipboardItems(initialHistory);
