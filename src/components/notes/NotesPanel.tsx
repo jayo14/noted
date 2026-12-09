@@ -93,22 +93,21 @@ export const NotesPanel: React.FC<NotesPanelProps> = ({
               size={16}
               className="absolute left-3 text-[var(--text-muted)] pointer-events-none"
             />
-            <div className="liquid-glass-input rounded-xl py-2 pl-9 pr-14 text-xs text-[var(--text-primary)] placeholder-[var(--text-muted)] outline-none focus:border-[var(--border-strong)] transition-all relative">
-            <input
-              ref={searchInputRef}
-              type="text"
-              placeholder="Search notes..."
-              value={filter.searchQuery}
-              onChange={(e) => onSearchChange(e.target.value)}
-              className="w-full bg-transparent pl-0 pr-0 text-xs text-[var(--text-primary)] placeholder-[var(--text-muted)] outline-none border-none focus:ring-0"
-            />
-            <div className="absolute right-2.5 flex items-center gap-1 pointer-events-none">
-              <kbd className="rounded-md border border-[var(--border-subtle)] bg-white dark:bg-[var(--bg-surface-active)] px-1.5 py-0.5 font-mono text-[9.5px] font-medium text-[var(--text-secondary)] shadow-2xs">
-                Ctrl K
-              </kbd>
+            <div className="liquid-glass-input relative">
+              <input
+                ref={searchInputRef}
+                type="text"
+                placeholder="Search notes..."
+                value={filter.searchQuery}
+                onChange={(e) => onSearchChange(e.target.value)}
+                className="w-full py-2 pl-9 pr-14 text-xs text-[var(--text-primary)] placeholder-[var(--text-muted)] outline-none border-none focus:ring-0 bg-transparent"
+              />
+              <div className="absolute right-2.5 flex items-center gap-1 pointer-events-none">
+                <kbd className="rounded-md border border-[var(--border-subtle)] bg-white dark:bg-[var(--bg-surface-active)] px-1.5 py-0.5 font-mono text-[9.5px] font-medium text-[var(--text-secondary)] shadow-2xs">
+                  Ctrl K
+                </kbd>
+              </div>
             </div>
-          </div>
-          </div>
           </div>
         </div>
       </div>

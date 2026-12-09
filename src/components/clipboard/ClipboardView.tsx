@@ -1,5 +1,4 @@
 import React, { useState, useMemo, useRef, useEffect, useCallback } from "react";
-import React, { useState, useMemo, useRef, useEffect, useCallback } from "react";
 import type { ClipboardCategory, ClipboardItem } from "@/types";
 import { Icon } from "@/components/ui/Icon";
 import { sanitizeClipboardHtml } from "@/services/clipboardService";
@@ -79,6 +78,7 @@ export const ClipboardView: React.FC<ClipboardViewProps> = ({
   autoFocusSearch = false,
   isSidebarCollapsed = false,
   onToggleSidebar,
+  onRefresh,
 }) => {
   const [activeFilter, setActiveFilter] = useState<FilterChip>("all");
   const [copiedId, setCopiedId] = useState<string | null>(null);
