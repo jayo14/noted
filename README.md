@@ -53,6 +53,13 @@ Installs `noted` to `~/.local/bin/noted` (or `/usr/bin/noted` when root/sudo is 
 
 Or download `.AppImage` / `.deb` manually from the [Releases page](https://github.com/jayo14/noted/releases/latest).
 
+#### Troubleshooting
+
+- **"No installable Linux asset found"**: The latest release may not have published a `.deb` or `.AppImage` yet. Try a specific tag, e.g. `NOTED_VERSION=v0.2.1 curl ... | bash` or `curl ... | bash -s -- -v v0.2.1`.
+- **`noted` not found after install**: Add `~/.local/bin` to your `PATH` (see the note printed by the installer).
+- **AppImage won't run**: The installer auto-extracts the AppImage when `libfuse2` is missing. If extraction fails, install `libfuse2` or use the `.deb` package instead.
+- **.deb needs root**: The installer uses `dpkg` (with `sudo` when needed). Without root/sudo it extracts the `.deb` to `~/.local`; `ar` and `tar` are required for that path.
+
 ### Windows
 
 Download `noted_*_x64-setup.exe` (NSIS) or `noted_*_x64_en-US.msi` from the [Releases page](https://github.com/jayo14/noted/releases/latest).
