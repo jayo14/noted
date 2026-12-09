@@ -142,6 +142,15 @@ install_appimage() {
   curl -fL --progress-bar "${appimage_url}" -o "${appimage_tmp}"
   chmod +x "${appimage_tmp}"
 
+  if [[ ! -s "${appimage_tmp}" ]]; then
+    echo "Error: Downloaded AppImage is empty."
+    exit 1
+  fi
+  if [[ "$(head -c 4 "${appimage_tmp}")" != $'\x7fELF' ]]; then
+    echo "Error: Downloaded file is not a valid AppImage (ELF executable)."
+    exit 1
+  fi
+
   local has_fuse2=false
   if command -v ldconfig >/dev/null 2>&1 && ldconfig -p 2>/dev/null | grep -q "libfuse\.so\.2"; then
     has_fuse2=true
