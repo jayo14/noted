@@ -44,7 +44,11 @@ else
   API_URL="https://api.github.com/repos/${REPO}/releases/tags/${VERSION}"
 fi
 
-RELEASE_JSON="$(curl -fsSL "${API_URL}")"
+RELEASE_JSON="$(curl -fsSL "${API_URL}")" || {
+  echo "Error: Could not fetch release info for '${VERSION}' from GitHub."
+  echo "  Verify the version tag exists: https://github.com/${REPO}/releases"
+  exit 1
+}
 
 echo "==> Architecture: ${ARCH} | Version: ${VERSION}"
 
