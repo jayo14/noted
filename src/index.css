@@ -729,23 +729,22 @@ button,
   border-radius: 0.9rem;
 }
 
-/* Button variant — pill-style liquid glass */
+/* Button variant — pill-style liquid glass (border-radius set by utility class on the element) */
 .liquid-glass-button {
   position: relative;
   background: linear-gradient(
     135deg,
-    rgba(255, 255, 255, 0.55) 0%,
-    rgba(255, 255, 255, 0.30) 100%
+    var(--glass-bg-light) 0%,
+    var(--glass-bg-light-end) 100%
   );
   backdrop-filter: blur(34px) saturate(190%);
   -webkit-backdrop-filter: blur(34px) saturate(190%);
-  border: 1px solid rgba(255, 255, 255, 0.50);
+  border: 1px solid var(--glass-border-light);
   box-shadow:
     0 24px 44px -12px var(--glass-shadow-light),
     0 6px 16px -6px rgba(0, 0, 0, 0.06),
     inset 0 1px 0 var(--glass-inner-highlight-light),
     inset 0 -1px 0 rgba(255, 255, 255, 0.12);
-  border-radius: 0.625rem;
 }
 
 /* Input variant */
@@ -753,12 +752,12 @@ button,
   position: relative;
   background: linear-gradient(
     135deg,
-    rgba(255, 255, 255, 0.45) 0%,
-    rgba(255, 255, 255, 0.22) 100%
+    var(--glass-bg-light) 0%,
+    var(--glass-bg-light-end) 100%
   );
   backdrop-filter: blur(34px) saturate(190%);
   -webkit-backdrop-filter: blur(34px) saturate(190%);
-  border: 1px solid rgba(255, 255, 255, 0.45);
+  border: 1px solid var(--glass-border-light);
   box-shadow:
     0 24px 44px -12px var(--glass-shadow-light),
     0 6px 16px -6px rgba(0, 0, 0, 0.06),
