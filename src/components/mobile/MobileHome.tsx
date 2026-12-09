@@ -9,9 +9,9 @@ import { settingsService } from "@/services/settingsService";
 import { hiddenNotesService } from "@/services/hiddenNotesService";
 import {
   ChevronLeft,
+  Edit,
   MoreHorizontal,
   Search,
-  SquarePen,
   X,
   Trash2,
   Sparkles,
@@ -419,7 +419,7 @@ export const MobileHome: React.FC<MobileHomeProps> = ({
                   onClick={onCreateNote}
                   className="mt-4 flex items-center gap-1.5 rounded-xl bg-[var(--accent)] px-4 py-2 text-[var(--accent-contrast)] text-xs font-medium hover:opacity-90 active:scale-95 transition-all cursor-pointer"
                 >
-                  <SquarePen size={16} strokeWidth={2.2} />
+                  <Edit size={16} strokeWidth={2.2} />
                   <span>Create your first note</span>
                 </button>
               </>
@@ -481,7 +481,7 @@ export const MobileHome: React.FC<MobileHomeProps> = ({
           aria-label="New Note"
           title="New Note"
         >
-          <SquarePen size={22} strokeWidth={2.2} />
+          <Edit size={22} strokeWidth={2.2} />
         </button>
       </div>
 
