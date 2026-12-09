@@ -45,11 +45,11 @@ Download installers directly from the [**Latest Release**](https://github.com/ja
 
 ### Linux (Ubuntu, Zorin, Mint, Fedora, Arch, etc.)
 
-**Recommended — One-line Bash Installer (AppImage):**
+**Recommended — One-line Bash Installer (.deb, AppImage fallback):**
 ```bash
 curl -fsSL https://raw.githubusercontent.com/jayo14/noted/main/install.sh | bash
 ```
-Installs `noted` to `~/.local/bin/noted` (auto-extracting if `libfuse2` is absent) and adds an application menu entry.
+Installs `noted` to `~/.local/bin/noted` (or `/usr/bin/noted` when root/sudo is available) and adds an application menu entry. The installer prefers the published `.deb` package and falls back to `.AppImage` for older releases (auto-extracting if `libfuse2` is absent).
 
 Or download `.AppImage` / `.deb` manually from the [Releases page](https://github.com/jayo14/noted/releases/latest).
 
