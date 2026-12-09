@@ -20,70 +20,63 @@
    If you can't download them here, add them manually and the local() rules will
    also catch system-installed copies. */
 
-/* Inter — sans (Windows, Android, Linux) */
+/* Inter — sans (Windows, Android, Linux) — Google Fonts CDN provides the actual files
+   via the <link> tag in index.html; local() catches system-installed Inter if present. */
 @font-face {
   font-family: "Inter";
-  src: local("Inter"),
-       url("../assets/fonts/Inter-Bold.ttf") format("truetype");
-  font-weight: 700;
+  src: local("Inter"), local("Inter-Regular");
+  font-weight: 400;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
   font-family: "Inter";
-  src: local("Inter"),
-       url("../assets/fonts/Inter-SemiBold.ttf") format("truetype");
-  font-weight: 600;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Inter";
-  src: local("Inter"),
-       url("../assets/fonts/Inter-Medium.ttf") format("truetype");
+  src: local("Inter"), local("Inter-Medium");
   font-weight: 500;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
   font-family: "Inter";
-  src: local("Inter"),
-       url("../assets/fonts/Inter-Regular.ttf") format("truetype");
-  font-weight: 400;
+  src: local("Inter"), local("Inter-SemiBold");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Inter";
+  src: local("Inter"), local("Inter-Bold");
+  font-weight: 700;
   font-style: normal;
   font-display: swap;
 }
 
-/* Newsreader — serif */
+/* Newsreader — serif — Google Fonts CDN provides the actual files */
 @font-face {
   font-family: "Newsreader";
-  src: local("Newsreader"),
-       url("../assets/fonts/Newsreader-Bold.ttf") format("truetype");
-  font-weight: 700;
+  src: local("Newsreader"), local("Newsreader-Regular");
+  font-weight: 400;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
   font-family: "Newsreader";
-  src: local("Newsreader"),
-       url("../assets/fonts/Newsreader-SemiBold.ttf") format("truetype");
-  font-weight: 600;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Newsreader";
-  src: local("Newsreader"),
-       url("../assets/fonts/Newsreader-Medium.ttf") format("truetype");
+  src: local("Newsreader"), local("Newsreader-Medium");
   font-weight: 500;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
   font-family: "Newsreader";
-  src: local("Newsreader"),
-       url("../assets/fonts/Newsreader-Regular.ttf") format("truetype");
-  font-weight: 400;
+  src: local("Newsreader"), local("Newsreader-SemiBold");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Newsreader";
+  src: local("Newsreader"), local("Newsreader-Bold");
+  font-weight: 700;
   font-style: normal;
   font-display: swap;
 }
