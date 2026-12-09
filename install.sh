@@ -80,6 +80,15 @@ install_deb() {
   echo "==> Downloading ${deb_url}..."
   curl -fL --progress-bar "${deb_url}" -o "${deb_tmp}"
 
+  if [[ ! -s "${deb_tmp}" ]]; then
+    echo "Error: Downloaded .deb package is empty."
+    exit 1
+  fi
+  if [[ "$(head -c 8 "${deb_tmp}")" != "!<arch>" ]]; then
+    echo "Error: Downloaded file is not a valid Debian archive (.deb)."
+    exit 1
+  fi
+
   local can_pkg=false
   if [[ "${EUID:-$(id -u)}" -eq 0 ]]; then
     can_pkg=true
