@@ -1067,6 +1067,8 @@ export function App() {
                   onCheckForUpdates={() => handleCheckForUpdates(true)}
                 />
               )
+            ) : isDataLoading ? (
+              <div className="h-full" aria-busy="true" />
             ) : (
               <div className="flex h-full flex-col items-center justify-center p-8 text-center text-[var(--text-muted)]">
                 <div className="w-10 h-10 text-[var(--text-subtle)]">
@@ -1244,18 +1246,11 @@ export function App() {
                 setIsSidebarCollapsed((prev) => !prev);
               }
             }}
-            onLockHiddenNotes={() => {
-              setFilter((prev) => ({
-                ...prev,
-                section: prev.section === "hidden" ? "all" : "hidden",
-              }));
-            }}
             onSearchFocus={handleSearchFocus}
             notes={notes}
             onSelectNote={handleSelectNote}
             isZenMode={isZenMode}
             isSidebarCollapsed={isSidebarCollapsed}
-            isHiddenLocked={filter.section === "hidden"}
           />
         )}
       </Suspense>

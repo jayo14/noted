@@ -23,13 +23,11 @@ interface CommandPaletteProps {
   onToggleZenMode: () => void;
   onOpenSettings: () => void;
   onToggleSidebar: () => void;
-  onLockHiddenNotes: () => void;
   onSearchFocus: () => void;
   notes?: Note[];
   onSelectNote?: (id: string) => void;
   isZenMode: boolean;
   isSidebarCollapsed: boolean;
-  isHiddenLocked: boolean;
 }
 
 export const CommandPalette: React.FC<CommandPaletteProps> = ({
@@ -39,13 +37,11 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
   onToggleZenMode,
   onOpenSettings,
   onToggleSidebar,
-  onLockHiddenNotes,
   onSearchFocus,
   notes = [],
   onSelectNote,
   isZenMode,
   isSidebarCollapsed,
-  isHiddenLocked,
 }) => {
   const [query, setQuery] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
@@ -106,17 +102,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
         onClose();
       },
     },
-    {
-      id: "hidden-notes",
-      name: isHiddenLocked ? "Unlock Hidden Notes" : "Lock Hidden Notes",
-      description: isHiddenLocked ? "View your hidden notes" : "Secure your hidden notes with PIN",
-      icon: isHiddenLocked ? "lock" : "eye_off",
-      action: () => {
-        onLockHiddenNotes();
-        onClose();
-      },
-    },
-  ], [isZenMode, isSidebarCollapsed, isHiddenLocked, onCreateNote, onClose, onSearchFocus, onToggleZenMode, onOpenSettings, onToggleSidebar, onLockHiddenNotes]);
+  ], [isZenMode, isSidebarCollapsed, isHiddenLocked, onCreateNote, onClose, onSearchFocus, onToggleZenMode, onOpenSettings, onToggleSidebar]);
 
   const [activeIndex, setActiveIndex] = useState(0);
 
