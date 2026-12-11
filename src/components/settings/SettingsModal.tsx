@@ -1,3 +1,5 @@
+import { SettingRow, ToggleSwitch } from "./controls";
+import { ShortcutsTab } from "./ShortcutsTab";
 import React, { useState, useEffect } from "react";
 import type { ThemePreference } from "@/types";
 import { authService, type AuthUser } from "@/services/authService";
@@ -45,49 +47,6 @@ interface SettingsModalProps {
   onOpenUpdateModal?: (info: UpdateInfo) => void;
 }
 
-// Reusable Setting Row
-const SettingRow: React.FC<{
-  title: string;
-  description?: string;
-  children: React.ReactNode;
-}> = ({ title, description, children }) => (
-  <div className="flex items-center justify-between py-3 border-b border-[var(--border-subtle)]/70 last:border-b-0 gap-4">
-    <div className="flex flex-col min-w-0 pr-2">
-      <span className="text-[13px] font-medium text-[var(--text-primary)] leading-snug">
-        {title}
-      </span>
-      {description && (
-        <span className="text-[11px] text-[var(--text-muted)] leading-tight mt-0.5">
-          {description}
-        </span>
-      )}
-    </div>
-    <div className="flex-shrink-0">{children}</div>
-  </div>
-);
-
-// Toggle Switch Component
-const ToggleSwitch: React.FC<{
-  checked: boolean;
-  onChange: (checked: boolean) => void;
-}> = ({ checked, onChange }) => (
-  <button
-    type="button"
-    role="switch"
-    aria-checked={checked}
-    onClick={() => onChange(!checked)}
-    className={`relative inline-flex h-5 w-9 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
-      checked ? "bg-[var(--accent)]" : "bg-[var(--border-strong)]"
-    }`}
-  >
-    <span
-      className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-[var(--accent-contrast)] shadow-md ring-0 transition duration-200 ease-in-out ${
-        checked ? "translate-x-4" : "translate-x-0"
-      }`}
-    />
-  </button>
-);
-
 export const SettingsModal: React.FC<SettingsModalProps> = ({
   isOpen,
   onClose,
@@ -127,7 +86,6 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   const [detectedUpdate, setDetectedUpdate] = useState<UpdateInfo | null>(null);
 
   // Shortcuts search filter
-  const [shortcutsSearch, setShortcutsSearch] = useState("");
 
   useEffect(() => {
     setUrl(supabaseUrl);
@@ -283,33 +241,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     { id: "about", label: "About & Updates", icon: "update" },
   ];
 
-  const allShortcuts = [
-    { group: "Writing", label: "Bold text", key: "Cmd/Ctrl + B" },
-    { group: "Writing", label: "Italic text", key: "Cmd/Ctrl + I" },
-    { group: "Writing", label: "Underline text", key: "Cmd/Ctrl + U" },
-    { group: "Writing", label: "Strikethrough", key: "Cmd/Ctrl + Shift + X" },
-    { group: "Writing", label: "Insert code block", key: "Cmd/Ctrl + E" },
-    { group: "Writing", label: "Insert checklist", key: "[] + Space" },
-    { group: "Writing", label: "Heading 1 / 2 / 3", key: "# / ## / ### + Space" },
-    { group: "Navigation", label: "New note", key: "Cmd/Ctrl + N" },
-    { group: "Navigation", label: "Search notes", key: "Cmd/Ctrl + F or Ctrl + K" },
-    { group: "Navigation", label: "Toggle list / grid layout", key: "Cmd/Ctrl + Shift + L" },
-    { group: "Navigation", label: "Pin note", key: "Cmd/Ctrl + P" },
-    { group: "Navigation", label: "Export Markdown", key: "Cmd/Ctrl + Shift + M" },
-    { group: "Navigation", label: "Delete note", key: "Cmd/Ctrl + Shift + D" },
-    { group: "Navigation", label: "Undo / Redo", key: "Cmd/Ctrl + Z / Shift + Z" },
-  ];
-
-  const filteredShortcuts = allShortcuts.filter(
-    (s) =>
-      s.label.toLowerCase().includes(shortcutsSearch.toLowerCase()) ||
-      s.key.toLowerCase().includes(shortcutsSearch.toLowerCase()) ||
-      s.group.toLowerCase().includes(shortcutsSearch.toLowerCase())
-  );
-
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 backdrop-blur-xs p-4 animate-in fade-in duration-150 select-none">
-      <div className="flex h-[580px] w-full max-w-3xl rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-editor)] shadow-2xl overflow-hidden transition-all">
+    <div className="liquid-backdrop z-50 flex items-center justify-center p-4 select-none">
+      <div className="flex h-[min(620px,90vh)] w-full max-w-3xl rounded-[1.75rem] border border-[var(--border-subtle)] bg-[var(--bg-editor)]/95 shadow-[0_30px_80px_-20px_rgba(0,0,0,0.45)] backdrop-blur-2xl overflow-hidden animate-fuse">
         {/* Left Navigation Sidebar */}
         <aside className="flex w-56 flex-shrink-0 flex-col justify-between border-r border-[var(--border-subtle)] bg-[var(--bg-sidebar)] p-3 text-[var(--text-primary)]">
           <div>
@@ -413,7 +347,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                               : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                           }`}
                         >
-                          {f === "serif" ? "Newsreader" : f === "sans" ? "Plus Jakarta Sans" : "Monospace"}
+                          {f === "serif" ? "Newsreader" : f === "sans" ? "System Sans" : "Monospace"}
                         </button>
                       ))}
                     </div>
@@ -1004,53 +938,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             )}
 
             {/* 7. SHORTCUTS DIRECTORY */}
-            {activeTab === "shortcuts" && (
-              <div className="flex flex-col gap-3">
-                {/* Search shortcuts input */}
-                <div className="relative flex items-center">
-                  <Icon
-                    name="search"
-                    size={16}
-                    className="absolute left-3 text-[var(--text-muted)] pointer-events-none"
-                  />
-                  <input
-                    type="text"
-                    placeholder="Search shortcuts..."
-                    value={shortcutsSearch}
-                    onChange={(e) => setShortcutsSearch(e.target.value)}
-                    className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] py-2 pl-9 pr-3 text-xs text-[var(--text-primary)] placeholder-[var(--text-muted)] outline-none focus:border-[var(--accent)] transition-colors"
-                  />
-                </div>
-
-                {/* Shortcuts List */}
-                <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/30 p-2">
-                  {filteredShortcuts.length === 0 ? (
-                    <div className="py-6 text-center text-xs text-[var(--text-muted)]">
-                      No shortcuts matching "{shortcutsSearch}"
-                    </div>
-                  ) : (
-                    filteredShortcuts.map((item, idx) => (
-                      <div
-                        key={idx}
-                        className="flex items-center justify-between py-1.5 px-2 border-b border-[var(--border-subtle)]/50 last:border-b-0"
-                      >
-                        <div className="flex items-center gap-2">
-                          <span className="text-[10px] uppercase font-semibold text-[var(--text-subtle)] tracking-wider w-16">
-                            {item.group}
-                          </span>
-                          <span className="text-[12.5px] font-medium text-[var(--text-primary)]">
-                            {item.label}
-                          </span>
-                        </div>
-                        <kbd className="rounded-md bg-white dark:bg-[var(--bg-surface)] px-2 py-0.5 font-mono text-[10px] font-medium text-[var(--text-secondary)] border border-[var(--border-subtle)] shadow-2xs">
-                          {item.key}
-                        </kbd>
-                      </div>
-                    ))
-                  )}
-                </div>
-              </div>
-            )}
+            {activeTab === "shortcuts" && <ShortcutsTab />}
 
             {/* 8. ABOUT & UPDATES */}
             {activeTab === "about" && (

@@ -214,7 +214,7 @@ export function App() {
               content: [
                 { type: "taskItem", attrs: { checked: true }, content: [{ type: "paragraph", content: [{ type: "text", text: "Write your first note" }] }] },
                 { type: "taskItem", attrs: { checked: false }, content: [{ type: "paragraph", content: [{ type: "text", text: "Type / for blocks: lists, tables, code" }] }] },
-                { type: "taskItem", attrs: { checked: false }, content: [{ type: "paragraph", content: [{ type: "text", text: "Press Ctrl K to search, Ctrl Shift P for commands" }] }] },
+                { type: "taskItem", attrs: { checked: false }, content: [{ type: "paragraph", content: [{ type: "text", text: "Find any note from the search bar" }] }] },
               ],
             },
           ],
