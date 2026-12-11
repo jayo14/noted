@@ -1,6 +1,11 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { Icon } from "@/components/ui/Icon";
-import { addToast } from "@/lib/toast";
+import type { Note } from "@/types";
+
+const isMac = typeof navigator !== "undefined" && /mac|iphone|ipad/i.test(navigator.platform || navigator.userAgent);
+const MOD = isMac ? "⌘" : "Ctrl";
+const SHIFT = isMac ? "⇧" : "Shift";
+const combo = (...keys: string[]) => keys.join(isMac ? "" : "+");
 
 interface Command {
   id: string;
@@ -20,6 +25,8 @@ interface CommandPaletteProps {
   onToggleSidebar: () => void;
   onLockHiddenNotes: () => void;
   onSearchFocus: () => void;
+  notes?: Note[];
+  onSelectNote?: (id: string) => void;
   isZenMode: boolean;
   isSidebarCollapsed: boolean;
   isHiddenLocked: boolean;
@@ -34,6 +41,8 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
   onToggleSidebar,
   onLockHiddenNotes,
   onSearchFocus,
+  notes = [],
+  onSelectNote,
   isZenMode,
   isSidebarCollapsed,
   isHiddenLocked,
@@ -47,7 +56,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       name: "New Note",
       description: "Create a new note",
       icon: "plus",
-      shortcut: "Cmd+N",
+      shortcut: combo(MOD, "N"),
       action: () => {
         onCreateNote();
         onClose();
@@ -58,11 +67,10 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       name: "Search Notes",
       description: "Search across all your notes",
       icon: "search",
-      shortcut: "Cmd+F",
+      shortcut: combo(MOD, "K"),
       action: () => {
         onClose();
         onSearchFocus();
-        addToast("info", "Search", "Type to search your notes");
       },
     },
     {
@@ -70,7 +78,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       name: isZenMode ? "Exit Focus Mode" : "Focus Mode",
       description: isZenMode ? "Show sidebar and controls" : "Hide distractions, focus on writing",
       icon: isZenMode ? "fullscreen_exit" : "fullscreen",
-      shortcut: "Cmd+Shift+F",
+      shortcut: combo(MOD, SHIFT, "F"),
       action: () => {
         onToggleZenMode();
         onClose();
@@ -81,7 +89,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       name: "Settings",
       description: "App preferences, theme, sync, and more",
       icon: "settings",
-      shortcut: "Cmd+,",
+      shortcut: combo(MOD, ","),
       action: () => {
         onOpenSettings();
         onClose();
@@ -91,8 +99,8 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       id: "sidebar",
       name: isSidebarCollapsed ? "Show Sidebar" : "Hide Sidebar",
       description: "Toggle the navigation sidebar",
-      icon: "expand",
-      shortcut: "Cmd+\\\\",
+      icon: "segment",
+      shortcut: combo(MOD, "\\"),
       action: () => {
         onToggleSidebar();
         onClose();
@@ -108,17 +116,38 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
         onClose();
       },
     },
-  ], [isZenMode, isSidebarCollapsed, isHiddenLocked, onCreateNote, onClose, onSearchFocus, onToggleZenMode, onOpenSettings, onToggleSidebar, onLockHiddenNotes, addToast]);
+  ], [isZenMode, isSidebarCollapsed, isHiddenLocked, onCreateNote, onClose, onSearchFocus, onToggleZenMode, onOpenSettings, onToggleSidebar, onLockHiddenNotes]);
+
+  const [activeIndex, setActiveIndex] = useState(0);
 
   const filteredCommands = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return commands;
-    return commands.filter((c) =>
-      c.name.toLowerCase().includes(q) ||
-      c.description.toLowerCase().includes(q) ||
-      (c.shortcut && c.shortcut.toLowerCase().includes(q))
-    );
-  }, [query, commands]);
+    const cmds = !q
+      ? commands
+      : commands.filter(
+          (c) => c.name.toLowerCase().includes(q) || c.description.toLowerCase().includes(q),
+        );
+    // Jump-to-note results appear once the user starts typing.
+    const noteHits: Command[] =
+      q && onSelectNote
+        ? notes
+            .filter((n) => n.deleted_at === null && !n.is_hidden && n.title.toLowerCase().includes(q))
+            .slice(0, 6)
+            .map((n) => ({
+              id: `note-${n.id}`,
+              name: n.title || "Untitled",
+              description: "Open note",
+              icon: "file_text",
+              action: () => {
+                onSelectNote(n.id);
+                onClose();
+              },
+            }))
+        : [];
+    return [...cmds, ...noteHits];
+  }, [query, commands, notes, onSelectNote, onClose]);
+
+  useEffect(() => setActiveIndex(0), [query]);
 
   useEffect(() => {
     if (isOpen && inputRef.current) {
@@ -127,11 +156,24 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
     }
   }, [isOpen]);
 
-  const handleKeyDown = useCallback((e: KeyboardEvent) => {
-    if (e.key === "Escape") {
-      onClose();
-    }
-  }, [onClose]);
+  const listRef = useRef<HTMLDivElement>(null);
+  const handleKeyDown = useCallback(
+    (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        onClose();
+      } else if (e.key === "ArrowDown") {
+        e.preventDefault();
+        setActiveIndex((i) => Math.min(i + 1, Math.max(filteredCommands.length - 1, 0)));
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        setActiveIndex((i) => Math.max(i - 1, 0));
+      } else if (e.key === "Enter") {
+        e.preventDefault();
+        filteredCommands[activeIndex]?.action();
+      }
+    },
+    [onClose, filteredCommands, activeIndex],
+  );
 
   useEffect(() => {
     if (isOpen) {
@@ -139,6 +181,10 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
     }
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isOpen, handleKeyDown]);
+
+  useEffect(() => {
+    listRef.current?.querySelector<HTMLElement>(`[data-index="${activeIndex}"]`)?.scrollIntoView({ block: "nearest" });
+  }, [activeIndex]);
 
   if (!isOpen) return null;
 
@@ -160,7 +206,10 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
               autoFocus
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search commands..."
+              placeholder="Type a command or note title"
+              role="combobox"
+              aria-expanded="true"
+              aria-controls="palette-list"
               className="flex-1 bg-transparent text-xs text-[var(--text-primary)] placeholder-[var(--text-muted)] outline-none border-none"
             />
             {query && (
@@ -172,23 +221,26 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
               </button>
             )}
           </div>
-          <p className="mt-1 text-[10px] text-[var(--text-muted)] uppercase tracking-wider">
-            Press Escape to close
-          </p>
         </div>
 
-        <div className="max-h-[400px] overflow-y-auto">
+        <div ref={listRef} id="palette-list" role="listbox" className="max-h-[400px] overflow-y-auto">
           {filteredCommands.length === 0 ? (
             <div className="p-4 text-center text-xs text-[var(--text-muted)]">
-              No commands found
+              Nothing matches that
             </div>
           ) : (
             <div className="divide-y divide-[var(--border-subtle)]">
-              {filteredCommands.map((cmd) => (
+              {filteredCommands.map((cmd, i) => (
                 <button
                   key={cmd.id}
+                  data-index={i}
+                  role="option"
+                  aria-selected={i === activeIndex}
                   onClick={cmd.action}
-                  className="flex items-center justify-between gap-3 px-4 py-3 text-left text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)] transition-colors cursor-pointer"
+                  onMouseMove={() => setActiveIndex(i)}
+                  className={`flex w-full items-center justify-between gap-3 px-4 py-3 text-left text-[var(--text-primary)] transition-colors cursor-pointer ${
+                    i === activeIndex ? "bg-[var(--bg-surface-hover)]" : ""
+                  }`}
                 >
                   <div className="flex items-center gap-3">
                     <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--bg-surface-hover)] text-[var(--text-muted)]">
@@ -212,7 +264,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
 
         <div className="bg-[var(--bg-surface)] border-t border-[var(--border-subtle)] p-3 text-center">
           <p className="text-[10px] text-[var(--text-muted)]">
-            {filteredCommands.length} command{filteredCommands.length !== 1 ? "s" : ""}
+            ↑↓ to move · Enter to run · Esc to close
           </p>
         </div>
       </div>
