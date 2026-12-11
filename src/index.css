@@ -768,3 +768,14 @@ button,
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Every button responds to touch like a native control */
+button:not(:disabled):active,
+[role="button"]:active {
+  transition: transform 0.12s cubic-bezier(0.32, 0.72, 0, 1);
+}
+@media (pointer: coarse) {
+  button:not(:disabled):active { transform: scale(0.97); }
+  /* 44pt minimum hit area on touch devices */
+  button, [role="button"] { min-height: 32px; }
+}

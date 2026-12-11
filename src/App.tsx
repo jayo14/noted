@@ -27,6 +27,8 @@ import { ToastContainer } from "@/components/ui/Toast";
 import { CommandPalette } from "@/components/ui/CommandPalette";
 import { Icon } from "@/components/ui/Icon";
 import { addToast } from "@/lib/toast";
+import { useEdgeSwipeBack } from "@/hooks/useEdgeSwipeBack";
+import { haptic } from "@/lib/haptics";
 
 const ShortcutsModal = lazy(() =>
   import("@/components/navigation/ShortcutsModal").then((m) => ({ default: m.ShortcutsModal })),
@@ -348,7 +350,13 @@ export function App() {
   }, [currentNoteIndex, sortedNotes, isMobile]);
 
   // Handlers
+  const mobileEditorRef = useEdgeSwipeBack<HTMLDivElement>(
+    () => setMobileScreen("notes"),
+    isMobile && mobileScreen === "editor",
+  );
+
   const handleCreateNote = async () => {
+    haptic("light");
     const targetCollectionId = filter.section === "collection" ? filter.collectionId : null;
     const newNote = await noteService.createNote(targetCollectionId);
     setNotes((prev) => [newNote, ...prev]);
@@ -421,6 +429,7 @@ export function App() {
   const handleDeleteNoteById = useCallback(
     async (noteId: string) => {
       const note = notes.find((n) => n.id === noteId);
+      haptic("medium");
       await noteService.softDeleteNote(noteId);
       const updatedNotes = await noteService.getAllNotes(true);
       setNotes(updatedNotes);
@@ -1152,7 +1161,7 @@ export function App() {
               onCheckForUpdates={() => handleCheckForUpdates(true)}
             />
           ) : (
-            <div className="flex h-full w-full flex-col">
+            <div ref={mobileEditorRef} className="flex h-full w-full flex-col bg-[var(--bg-editor)] will-change-transform">
               {currentNote && (
                 <Editor
                   key={currentNote.id}
