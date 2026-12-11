@@ -41,7 +41,6 @@ export const NotesPanel: React.FC<NotesPanelProps> = ({
   const searchInputRef = externalSearchRef || internalSearchRef;
   const [prefs, setPrefs] = useState(() => settingsService.getPreferences());
   const viewMode: NotesViewMode = prefs.notesViewMode || "list";
-  const [isNewMenuOpen, setIsNewMenuOpen] = useState(false);
 
   useEffect(() => {
     return settingsService.subscribe((nextPrefs) => {
@@ -87,27 +86,24 @@ export const NotesPanel: React.FC<NotesPanelProps> = ({
               <Icon name="segment" size={16} />
             </button>
           )}
-          <div className="relative flex flex-1 items-center min-w-0">
+          <div className="liquid-glass-input relative flex flex-1 items-center min-w-0">
             <Icon
               name="search"
               size={16}
-              className="absolute left-3 text-[var(--text-muted)] pointer-events-none"
+              className="absolute left-3 z-10 text-[var(--text-muted)] pointer-events-none"
             />
-            <div className="liquid-glass-input relative">
-              <input
-                ref={searchInputRef}
-                type="text"
-                placeholder="Search notes..."
-                value={filter.searchQuery}
-                onChange={(e) => onSearchChange(e.target.value)}
-                className="w-full py-2 pl-9 pr-14 text-xs text-[var(--text-primary)] placeholder-[var(--text-muted)] outline-none border-none focus:ring-0 bg-transparent"
-              />
-              <div className="absolute right-2.5 flex items-center gap-1 pointer-events-none">
-                <kbd className="rounded-md border border-[var(--border-subtle)] bg-white dark:bg-[var(--bg-surface-active)] px-1.5 py-0.5 font-mono text-[9.5px] font-medium text-[var(--text-secondary)] shadow-2xs">
-                  Ctrl K
-                </kbd>
-              </div>
-            </div>
+            <input
+              ref={searchInputRef}
+              type="text"
+              placeholder="Search notes"
+              aria-label="Search notes"
+              value={filter.searchQuery}
+              onChange={(e) => onSearchChange(e.target.value)}
+              className="w-full py-2 pl-9 pr-16 text-xs text-[var(--text-primary)] placeholder-[var(--text-muted)] outline-none border-none focus:ring-0 bg-transparent"
+            />
+            <kbd className="pointer-events-none absolute right-2.5 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-1.5 py-0.5 font-mono text-[9.5px] font-medium text-[var(--text-secondary)]">
+              Ctrl K
+            </kbd>
           </div>
         </div>
       </div>
@@ -122,15 +118,6 @@ export const NotesPanel: React.FC<NotesPanelProps> = ({
           >
             <Icon name="add" size={15} />
             <span className="text-[12.5px]">New Note</span>
-            <span
-              onClick={(e) => {
-                e.stopPropagation();
-                setIsNewMenuOpen((prev) => !prev);
-              }}
-              className="hover:opacity-75"
-            >
-              <Icon name="expand_more" size={14} />
-            </span>
           </button>
         </div>
 
