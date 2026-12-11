@@ -3,83 +3,7 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @layer base {
-/* ==========================================================================
-   Local Fonts — self-hosted, no external loading
-   ========================================================================== */
-
-/* Inter is SIL OFL licensed and self-hosted below for Windows / Android / Linux.
-   San Francisco (Apple) is proprietary and not redistributable; it is used via
-   the system font stack on Apple devices so no external download is needed.
-   Place font files in src/assets/fonts/.
-   Download (SIL OFL):
-     Inter:  https://github.com/rsms/inter/tree/master/docs/font-files
-     Newsreader: https://github.com/google/fonts/tree/main/ofl/newsreader
-   Expected files (match the src URLs below):
-     Inter-Regular.ttf, Inter-Medium.ttf, Inter-SemiBold.ttf, Inter-Bold.ttf
-     Newsreader-Regular.ttf, Newsreader-Medium.ttf, Newsreader-SemiBold.ttf, Newsreader-Bold.ttf
-   If you can't download them here, add them manually and the local() rules will
-   also catch system-installed copies. */
-
-/* Inter — sans (Windows, Android, Linux) — Google Fonts CDN provides the actual files
-   via the <link> tag in index.html; local() catches system-installed Inter if present. */
-@font-face {
-  font-family: "Inter";
-  src: local("Inter"), local("Inter-Regular");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Inter";
-  src: local("Inter"), local("Inter-Medium");
-  font-weight: 500;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Inter";
-  src: local("Inter"), local("Inter-SemiBold");
-  font-weight: 600;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Inter";
-  src: local("Inter"), local("Inter-Bold");
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
-
-/* Newsreader — serif — Google Fonts CDN provides the actual files */
-@font-face {
-  font-family: "Newsreader";
-  src: local("Newsreader"), local("Newsreader-Regular");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Newsreader";
-  src: local("Newsreader"), local("Newsreader-Medium");
-  font-weight: 500;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Newsreader";
-  src: local("Newsreader"), local("Newsreader-SemiBold");
-  font-weight: 600;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Newsreader";
-  src: local("Newsreader"), local("Newsreader-Bold");
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
+/* Fonts are bundled via @fontsource-variable (imported in main.tsx): no network needed. */
 
   :root {
     --bg-window: #faf6f2;
@@ -131,17 +55,17 @@
 
   :root {
     /* Sans: San Francisco on Apple (system), Inter self-hosted on Win/Android/Linux */
-    --noted-font-family: -apple-system, BlinkMacSystemFont, system-ui, "Inter", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --noted-font-family: -apple-system, BlinkMacSystemFont, system-ui, "Inter Variable", "Inter", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     --noted-editor-font-size: 1rem;
     --noted-editor-line-height: 1.7;
   }
 
   html[data-font-family="serif"] {
-    --noted-font-family: "Newsreader", Georgia, Cambria, "Times New Roman", serif;
+    --noted-font-family: "Newsreader Variable", "Newsreader", Georgia, Cambria, "Times New Roman", serif;
   }
 
   html[data-font-family="sans"] {
-    --noted-font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --noted-font-family: "Inter Variable", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   }
 
   html[data-font-family="mono"] {
@@ -204,11 +128,11 @@
 
 /* Typography classes */
 .font-serif-title {
-  font-family: "Newsreader", Georgia, Cambria, "Times New Roman", serif;
+  font-family: "Newsreader Variable", "Newsreader", Georgia, Cambria, "Times New Roman", serif;
 }
 
 .font-sans-title {
-  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-family: "Inter Variable", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 
 .font-mono-title {
@@ -221,7 +145,7 @@
 .font-sans .tiptap p,
 .font-sans .tiptap blockquote,
 .font-sans-title {
-  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-family: "Inter Variable", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 
 .font-serif .tiptap h1,
@@ -230,7 +154,7 @@
 .font-serif .tiptap p,
 .font-serif .tiptap blockquote,
 .font-serif-title {
-  font-family: "Newsreader", Georgia, Cambria, "Times New Roman", serif;
+  font-family: "Newsreader Variable", "Newsreader", Georgia, Cambria, "Times New Roman", serif;
 }
 
 .font-mono .tiptap h1,

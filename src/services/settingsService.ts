@@ -65,8 +65,8 @@ type SettingsListener = (prefs: AppPreferences) => void;
 const FONT_PREFS_STORAGE_KEY = "noted_font_prefs";
 
 const FONT_FAMILY_STACKS: Record<FontFamily, string> = {
-  serif: '"Newsreader", Georgia, Cambria, "Times New Roman", serif',
-  sans: '-apple-system, BlinkMacSystemFont, system-ui, "Inter", "Segoe UI", Roboto, sans-serif',
+  serif: '"Newsreader Variable", "Newsreader", Georgia, Cambria, "Times New Roman", serif',
+  sans: '-apple-system, BlinkMacSystemFont, system-ui, "Inter Variable", "Inter", "Segoe UI", Roboto, sans-serif',
   mono: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace',
 };
 
