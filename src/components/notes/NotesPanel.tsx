@@ -112,6 +112,25 @@ export const NotesPanel: React.FC<NotesPanelProps> = ({
               aria-label="Search notes"
               value={filter.searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
+              onKeyDown={(e) => {
+                // Arrow keys move through results, Enter opens, Escape clears: no mouse needed.
+                const idx = searchResults.findIndex((r) => r.note.id === selectedNoteId);
+                if (e.key === "ArrowDown" && searchResults.length) {
+                  e.preventDefault();
+                  onSelectNote(searchResults[Math.min(idx + 1, searchResults.length - 1)].note.id);
+                } else if (e.key === "ArrowUp" && searchResults.length) {
+                  e.preventDefault();
+                  onSelectNote(searchResults[Math.max(idx - 1, 0)].note.id);
+                } else if (e.key === "Enter" && searchResults.length) {
+                  e.preventDefault();
+                  if (idx < 0) onSelectNote(searchResults[0].note.id);
+                  (e.target as HTMLInputElement).blur();
+                  document.querySelector<HTMLElement>(".tiptap")?.focus();
+                } else if (e.key === "Escape") {
+                  onSearchChange("");
+                  (e.target as HTMLInputElement).blur();
+                }
+              }}
               className="w-full py-2 pl-9 pr-16 text-xs text-[var(--text-primary)] placeholder-[var(--text-muted)] outline-none border-none focus:ring-0 bg-transparent"
             />
             <kbd className="pointer-events-none absolute right-2.5 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-1.5 py-0.5 font-mono text-[9.5px] font-medium text-[var(--text-secondary)]">

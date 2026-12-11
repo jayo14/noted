@@ -644,6 +644,10 @@ export function App() {
         } else {
           setIsSidebarCollapsed((prev) => !prev);
         }
+      } else if (e.altKey && !isCmdOrCtrl && (e.key === "ArrowUp" || e.key === "ArrowDown")) {
+        e.preventDefault();
+        if (e.key === "ArrowUp") handlePrevNote();
+        else handleNextNote();
       } else if (isCmdOrCtrl && e.key === "1") {
         e.preventDefault();
         setFilter((prev) => ({ ...prev, section: "all", collectionId: null }));
