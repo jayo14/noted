@@ -1,3 +1,4 @@
+import { formatCompactRelativeTime } from "@/lib/utils";
 import React, { useState, useEffect, useMemo } from "react";
 import type { NavSection, Collection, Note } from "@/types";
 import { authService, type AuthUser } from "@/services/authService";
@@ -16,6 +17,7 @@ interface SidebarProps {
   onImportFile?: (file: File) => Promise<void>;
   showClipboard?: boolean;
   clipboardCount?: number;
+  syncState?: { configured: boolean; pending: number; lastSyncedAt: string | null };
 }
 
 function getCollectionIcon(name: string, customIcon?: string): string {
@@ -48,6 +50,7 @@ export const Sidebar: React.FC<SidebarProps> = React.memo(({
   onRenameCollection,
   onDeleteCollection,
   onOpenSettings,
+  syncState,
   onImportFile,
   showClipboard = false,
   clipboardCount = 0,
@@ -339,19 +342,38 @@ export const Sidebar: React.FC<SidebarProps> = React.memo(({
 
       {/* Sidebar Footer: Synced Status Card + Settings Button matching Image 0 */}
       <div className="flex flex-col gap-2 pt-2">
-        {/* Synced Card */}
-        <div className="liquid-glass-card flex items-center justify-between rounded-xl p-2.5 text-xs">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--bg-editor)] text-[var(--text-muted)] border border-[var(--border-subtle)]">
-              <Icon name="cloud_done" size={17} />
-            </div>
-            <div>
-              <div className="text-[12px] font-semibold text-[var(--text-primary)]">Synced</div>
-              <div className="text-[10px] text-[var(--text-muted)]">Just now</div>
-            </div>
-          </div>
-          <Icon name="chevron_right" size={16} className="text-[var(--text-subtle)]" />
-        </div>
+        {/* Honest sync status */}
+        {(() => {
+          const configured = Boolean(syncState?.configured);
+          const pending = syncState?.pending ?? 0;
+          const last = syncState?.lastSyncedAt;
+          const title = !configured ? "On this device" : pending > 0 ? "Syncing…" : "Synced";
+          const detail = !configured
+            ? "Private · sync off"
+            : pending > 0
+            ? `${pending} change${pending === 1 ? "" : "s"} waiting`
+            : last
+            ? formatCompactRelativeTime(last)
+            : "Up to date";
+          return (
+            <button
+              onClick={onOpenSettings}
+              className="liquid-glass-card flex w-full items-center justify-between rounded-xl p-2.5 text-left text-xs cursor-pointer"
+              title={configured ? "Sync settings" : "Set up optional cloud sync"}
+            >
+              <div className="flex items-center gap-2.5">
+                <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--bg-editor)] text-[var(--text-muted)] border border-[var(--border-subtle)]">
+                  <Icon name={configured ? "cloud_done" : "lock"} size={17} />
+                </div>
+                <div>
+                  <div className="text-[12px] font-semibold text-[var(--text-primary)]">{title}</div>
+                  <div className="text-[10px] text-[var(--text-muted)]">{detail}</div>
+                </div>
+              </div>
+              <Icon name="chevron_right" size={16} className="text-[var(--text-subtle)]" />
+            </button>
+          );
+        })()}
 
         {/* Settings button */}
         <button
