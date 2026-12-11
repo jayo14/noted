@@ -102,7 +102,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
         onClose();
       },
     },
-  ], [isZenMode, isSidebarCollapsed, isHiddenLocked, onCreateNote, onClose, onSearchFocus, onToggleZenMode, onOpenSettings, onToggleSidebar]);
+  ], [isZenMode, isSidebarCollapsed, onCreateNote, onClose, onSearchFocus, onToggleZenMode, onOpenSettings, onToggleSidebar]);
 
   const [activeIndex, setActiveIndex] = useState(0);
 
