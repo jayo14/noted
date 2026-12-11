@@ -22,7 +22,7 @@ android {
         applicationId = "com.jayo14.noted"
         minSdk = 24
         targetSdk = 36
-        versionCode = tauriProperties.getProperty("tauri.android.versionCode", "6").toInt()
+        versionCode = tauriProperties.getProperty("tauri.android.versionCode", "7").toInt()
         versionName = tauriProperties.getProperty("tauri.android.versionName", "0.1.7")
     }
     signingConfigs {
