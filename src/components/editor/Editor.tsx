@@ -6,6 +6,7 @@ import { EditorBubbleMenu } from "./EditorBubbleMenu";
 import { FormatToolbar } from "./FormatToolbar";
 import { SlashCommandMenu } from "./SlashCommandMenu";
 import { calculateNoteStats, extractTitleAndPreview, formatNoteDateTime } from "@/lib/utils";
+import { imageFileToCompactDataURL } from "@/lib/image";
 import { classifyNoteIcon } from "@/lib/noteClassifier";
 import { isMarkdownText, shouldRenderAsMarkdown, markdownToTipTapHtml } from "@/lib/markdownPaste";
 import type { NoteStats, Collection } from "@/types";
@@ -163,19 +164,12 @@ export const Editor: React.FC<EditorProps> = ({
           if (imageFiles.length > 0) {
             event.preventDefault();
             for (const file of imageFiles) {
-              const reader = new FileReader();
-              reader.onload = (readerEvent) => {
-                const src = readerEvent.target?.result as string;
+              void imageFileToCompactDataURL(file).then((src) => {
                 if (src && view.state.schema.nodes.image) {
-                  const node = view.state.schema.nodes.image.create({
-                    src,
-                    alt: file.name || "Pasted image",
-                  });
-                  const transaction = view.state.tr.replaceSelectionWith(node);
-                  view.dispatch(transaction);
+                  const node = view.state.schema.nodes.image.create({ src, alt: file.name || "Pasted image" });
+                  view.dispatch(view.state.tr.replaceSelectionWith(node));
                 }
-              };
-              reader.readAsDataURL(file);
+              });
             }
             return true;
           }
@@ -207,26 +201,15 @@ export const Editor: React.FC<EditorProps> = ({
           const imageFiles = files.filter((f) => f.type.startsWith("image/"));
           if (imageFiles.length > 0) {
             event.preventDefault();
+            const drop = view.posAtCoords({ left: event.clientX, top: event.clientY });
             for (const file of imageFiles) {
-              const reader = new FileReader();
-              reader.onload = (readerEvent) => {
-                const src = readerEvent.target?.result as string;
+              void imageFileToCompactDataURL(file).then((src) => {
                 if (src && view.state.schema.nodes.image) {
-                  const coordinates = view.posAtCoords({ left: event.clientX, top: event.clientY });
-                  const node = view.state.schema.nodes.image.create({
-                    src,
-                    alt: file.name || "Dropped image",
-                  });
-                  let tr = view.state.tr;
-                  if (coordinates) {
-                    tr = tr.insert(coordinates.pos, node);
-                  } else {
-                    tr = tr.replaceSelectionWith(node);
-                  }
+                  const node = view.state.schema.nodes.image.create({ src, alt: file.name || "Dropped image" });
+                  const tr = drop ? view.state.tr.insert(drop.pos, node) : view.state.tr.replaceSelectionWith(node);
                   view.dispatch(tr);
                 }
-              };
-              reader.readAsDataURL(file);
+              });
             }
             return true;
           }
