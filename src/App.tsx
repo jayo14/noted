@@ -79,6 +79,10 @@ export function App() {
   const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null);
   const [supabaseUrl, setSupabaseUrl] = useState("");
   const [supabaseKey, setSupabaseKey] = useState("");
+  const syncState = useMemo(
+    () => ({ configured: Boolean(supabaseUrl && supabaseKey), pending: pendingSyncCount, lastSyncedAt }),
+    [supabaseUrl, supabaseKey, pendingSyncCount, lastSyncedAt],
+  );
 
   const [windowWidth, setWindowWidth] = useState(
     typeof window !== "undefined" ? window.innerWidth : 1200,
@@ -162,7 +166,14 @@ export function App() {
   }, [theme]);
 
   // Initial data load
-  const loadInitialData = useCallback(async () => {
+  const loadStartedRef = useRef<Promise<void> | null>(null);
+  const loadInitialData = useCallback((): Promise<void> => {
+    // StrictMode / re-mounts must not run the load (and the first-run seed) twice.
+    if (!loadStartedRef.current) loadStartedRef.current = runInitialLoad();
+    return loadStartedRef.current;
+  }, []);
+
+  const runInitialLoad = async () => {
     try {
       let [loadedNotes, loadedCollections] = await Promise.all([
         noteService.getAllNotes(true),
@@ -190,219 +201,28 @@ export function App() {
 
       if (loadedNotes.length === 0) {
         const ideasCol = loadedCollections.find((c) => c.name === "Ideas")?.id || null;
-        const tasksCol = loadedCollections.find((c) => c.name === "Tasks")?.id || null;
-        const personalCol = loadedCollections.find((c) => c.name === "Personal")?.id || null;
-        const projectsCol = loadedCollections.find((c) => c.name === "Projects")?.id || null;
-        const laterCol = loadedCollections.find((c) => c.name === "Later")?.id || null;
 
-        // Note 1: Weekend plans (Pinned, Active, matching Image 0)
-        const nowMs = Date.now();
-        const noteWeekend = await noteService.createNote(personalCol, "Weekend plans");
-        noteWeekend.is_pinned = true;
-        noteWeekend.created_at = new Date(nowMs - 2 * 60 * 1000).toISOString();
-        noteWeekend.updated_at = new Date(nowMs - 2 * 60 * 1000).toISOString();
-        noteWeekend.content = {
+        const welcome = await noteService.createNote(ideasCol, "Welcome to Noted");
+        const welcomeContent = {
           type: "doc",
           content: [
+            { type: "paragraph", content: [{ type: "text", text: "Everything you write is saved on this device the moment you type it." }] },
             {
               type: "taskList",
               content: [
-                {
-                  type: "taskItem",
-                  attrs: { checked: false },
-                  content: [{ type: "paragraph", content: [{ type: "text", text: "Visit the museum" }] }],
-                },
-                {
-                  type: "taskItem",
-                  attrs: { checked: false },
-                  content: [{ type: "paragraph", content: [{ type: "text", text: "Finish project draft" }] }],
-                },
-                {
-                  type: "taskItem",
-                  attrs: { checked: false },
-                  content: [{ type: "paragraph", content: [{ type: "text", text: "Read a book" }] }],
-                },
+                { type: "taskItem", attrs: { checked: true }, content: [{ type: "paragraph", content: [{ type: "text", text: "Write your first note" }] }] },
+                { type: "taskItem", attrs: { checked: false }, content: [{ type: "paragraph", content: [{ type: "text", text: "Type / for blocks: lists, tables, code" }] }] },
+                { type: "taskItem", attrs: { checked: false }, content: [{ type: "paragraph", content: [{ type: "text", text: "Press Ctrl K to search, Ctrl Shift P for commands" }] }] },
               ],
             },
           ],
         };
-        await noteService.updateNote(noteWeekend.id, { content: noteWeekend.content, is_pinned: true });
-
-        // Note 2: Ideas for Kova (matching Image 1 & 2)
-        const noteIdeas = await noteService.createNote(ideasCol, "Ideas for Kova");
-        noteIdeas.created_at = new Date(nowMs - 60 * 60 * 1000).toISOString();
-        noteIdeas.updated_at = new Date(nowMs - 60 * 60 * 1000).toISOString();
-        noteIdeas.content = {
-          type: "doc",
-          content: [
-            {
-              type: "paragraph",
-              content: [{ type: "text", text: "A smarter QA agent for vibe coded apps." }],
-            },
-            {
-              type: "taskList",
-              content: [
-                {
-                  type: "taskItem",
-                  attrs: { checked: true },
-                  content: [{ type: "paragraph", content: [{ type: "text", text: "Improve exploration" }] }],
-                },
-                {
-                  type: "taskItem",
-                  attrs: { checked: true },
-                  content: [{ type: "paragraph", content: [{ type: "text", text: "Add better visuals" }] }],
-                },
-                {
-                  type: "taskItem",
-                  attrs: { checked: false },
-                  content: [{ type: "paragraph", content: [{ type: "text", text: "Support more platforms" }] }],
-                },
-                {
-                  type: "taskItem",
-                  attrs: { checked: false },
-                  content: [{ type: "paragraph", content: [{ type: "text", text: "Polish the docs" }] }],
-                },
-              ],
-            },
-            {
-              type: "blockquote",
-              content: [
-                {
-                  type: "paragraph",
-                  content: [{ type: "text", text: "Build for the people, not just the tech." }],
-                },
-              ],
-            },
-            {
-              type: "codeBlock",
-              content: [{ type: "text", text: "const idea = 'Kova';" }],
-            },
-          ],
-        };
-        await noteService.updateNote(noteIdeas.id, { content: noteIdeas.content });
-
-        // Note 3: A little poem (matching Image 0)
-        const notePoem = await noteService.createNote(personalCol, "A little poem");
-        notePoem.created_at = new Date(nowMs - 2 * 60 * 60 * 1000).toISOString();
-        notePoem.updated_at = new Date(nowMs - 2 * 60 * 60 * 1000).toISOString();
-        notePoem.content = {
-          type: "doc",
-          content: [
-            {
-              type: "blockquote",
-              content: [
-                {
-                  type: "paragraph",
-                  content: [{ type: "text", text: "The night is quiet,\nand so is my mind..." }],
-                },
-              ],
-            },
-          ],
-        };
-        await noteService.updateNote(notePoem.id, { content: notePoem.content });
-
-        // Note 4: Grocery list (matching Image 0)
-        const noteGroceries = await noteService.createNote(tasksCol, "Grocery list");
-        noteGroceries.created_at = new Date(nowMs - 3 * 60 * 60 * 1000).toISOString();
-        noteGroceries.updated_at = new Date(nowMs - 3 * 60 * 60 * 1000).toISOString();
-        noteGroceries.content = {
-          type: "doc",
-          content: [
-            {
-              type: "taskList",
-              content: [
-                {
-                  type: "taskItem",
-                  attrs: { checked: false },
-                  content: [{ type: "paragraph", content: [{ type: "text", text: "Milk" }] }],
-                },
-                {
-                  type: "taskItem",
-                  attrs: { checked: false },
-                  content: [{ type: "paragraph", content: [{ type: "text", text: "Eggs" }] }],
-                },
-                {
-                  type: "taskItem",
-                  attrs: { checked: false },
-                  content: [{ type: "paragraph", content: [{ type: "text", text: "Bread" }] }],
-                },
-              ],
-            },
-          ],
-        };
-        await noteService.updateNote(noteGroceries.id, { content: noteGroceries.content });
-
-        // Note 5: Study notes (matching Image 0)
-        const noteStudy = await noteService.createNote(projectsCol, "Study notes");
-        noteStudy.created_at = new Date(nowMs - 24 * 60 * 60 * 1000).toISOString();
-        noteStudy.updated_at = new Date(nowMs - 24 * 60 * 60 * 1000).toISOString();
-        noteStudy.content = {
-          type: "doc",
-          content: [
-            {
-              type: "paragraph",
-              content: [{ type: "text", text: "Data structures: trees,\ngraphs and heaps..." }],
-            },
-          ],
-        };
-        await noteService.updateNote(noteStudy.id, { content: noteStudy.content });
-
-        // Note 6: Later (matching Image 0)
-        const noteLater = await noteService.createNote(laterCol, "Later");
-        noteLater.created_at = new Date(nowMs - 25 * 60 * 60 * 1000).toISOString();
-        noteLater.updated_at = new Date(nowMs - 25 * 60 * 60 * 1000).toISOString();
-        noteLater.content = {
-          type: "doc",
-          content: [
-            {
-              type: "paragraph",
-              content: [{ type: "text", text: "Check out the new Tauri features..." }],
-            },
-          ],
-        };
-        await noteService.updateNote(noteLater.id, { content: noteLater.content });
-
-        const allSeedNotes = [
-          noteWeekend,
-          noteIdeas,
-          notePoem,
-          noteGroceries,
-          noteStudy,
-          noteLater,
-        ];
-        setNotes(allSeedNotes);
-        setSelectedNoteId(noteWeekend.id);
+        const saved = (await noteService.updateNote(welcome.id, { content: welcomeContent, is_pinned: true })) || welcome;
+        setNotes([saved]);
+        setSelectedNoteId(saved.id);
       } else {
-        // Self-heal any seeded notes that had their titles clobbered by the previous cross-note bug
-        const repairedNotes = await Promise.all(
-          loadedNotes.map(async (n) => {
-            const text = extractTextFromJSONContent(n.content);
-            let intendedTitle = n.title;
-
-            if (text.includes("Finish the Kova update") && n.title !== "Weekend plans") {
-              intendedTitle = "Weekend plans";
-            } else if (text.includes("dev gigs in Nigeria") && n.title !== "Project ideas") {
-              intendedTitle = "Project ideas";
-            } else if (text.includes("The night is quiet") && n.title !== "A little poem") {
-              intendedTitle = "A little poem";
-            } else if (text.includes("Milk") && text.includes("Eggs") && n.title !== "Groceries") {
-              intendedTitle = "Groceries";
-            } else if (text.includes("Data structures: trees") && n.title !== "Study notes") {
-              intendedTitle = "Study notes";
-            } else if (text.includes("Tauri features") && n.title !== "Later") {
-              intendedTitle = "Later";
-            }
-
-            if (intendedTitle !== n.title) {
-              await noteService.updateNote(n.id, { title: intendedTitle });
-              return { ...n, title: intendedTitle };
-            }
-            return n;
-          }),
-        );
-
-        setNotes(repairedNotes);
-        const active = repairedNotes.filter((n) => n.deleted_at === null);
+        setNotes(loadedNotes);
+        const active = loadedNotes.filter((n) => n.deleted_at === null);
         if (active.length > 0) {
           setSelectedNoteId(active[0].id);
         }
@@ -412,7 +232,7 @@ export function App() {
       console.error("Failed to load initial data", e);
       setIsDataLoading(false);
     }
-  }, []);
+  };
 
   useEffect(() => {
     loadInitialData();
@@ -442,6 +262,10 @@ export function App() {
 
     const unsubSync = syncEngine.subscribe((status) => {
       setLastSyncedAt(status.lastSyncedAt);
+      getStorageAdapter()
+        .then((st) => st.getPendingSyncQueue())
+        .then((q) => setPendingSyncCount(q.length))
+        .catch(() => {});
     });
 
     const stopSync = syncEngine.startPeriodicSync(30000);
@@ -529,7 +353,6 @@ export function App() {
     const newNote = await noteService.createNote(targetCollectionId);
     setNotes((prev) => [newNote, ...prev]);
     setSelectedNoteId(newNote.id);
-    addToast({ type: "success", title: "Note created", message: `“${newNote.title}” is ready` });
     if (isMobile) {
       setMobileScreen("editor");
     }
@@ -561,7 +384,6 @@ export function App() {
     const updated = await noteService.togglePin(selectedNoteId);
     if (updated) {
       setNotes((prev) => prev.map((n) => (n.id === updated.id ? updated : n)));
-      addToast("success", updated.is_pinned ? "Note pinned" : "Note unpinned", updated.title);
     }
   };
 
@@ -570,7 +392,6 @@ export function App() {
     const updated = await noteService.togglePin(noteId);
     if (updated) {
       setNotes((prev) => prev.map((n) => (n.id === updated.id ? updated : n)));
-      addToast("success", updated.is_pinned ? "Note pinned" : "Note unpinned", note?.title || updated.title);
     }
   }, [notes]);
 
@@ -745,24 +566,27 @@ export function App() {
   };
 
   // Keyboard shortcut listeners
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
+  // The listener is attached once and calls the latest closure, so shortcuts
+  // never act on stale filter / view-mode / selection state.
+  const shortcutHandlerRef = useRef<(e: KeyboardEvent) => void>(() => {});
+  shortcutHandlerRef.current = (e: KeyboardEvent) => {
       const isCmdOrCtrl = e.metaKey || e.ctrlKey;
 
       if (e.key === "Escape") {
         setIsSettingsOpen(false);
         setIsShortcutsOpen(false);
+        setIsCommandPaletteOpen(false);
         return;
       }
 
       if (isCmdOrCtrl && e.key.toLowerCase() === "n") {
         e.preventDefault();
         handleCreateNote();
-      } else if (isCmdOrCtrl && e.key.toLowerCase() === "f") {
+      } else if (isCmdOrCtrl && !e.shiftKey && (e.key.toLowerCase() === "f" || e.key.toLowerCase() === "k")) {
         e.preventDefault();
         searchInputRef.current?.focus();
         searchInputRef.current?.select();
-      } else if (isCmdOrCtrl && e.key.toLowerCase() === "p") {
+      } else if (isCmdOrCtrl && !e.shiftKey && e.key.toLowerCase() === "p") {
         e.preventDefault();
         handleTogglePin();
       } else if (isCmdOrCtrl && e.shiftKey && e.key.toLowerCase() === "d") {
@@ -805,11 +629,13 @@ export function App() {
         e.preventDefault();
         setIsCommandPaletteOpen((prev) => !prev);
       }
-    };
+  };
 
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [currentNote]);
+  useEffect(() => {
+    const listener = (e: KeyboardEvent) => shortcutHandlerRef.current(e);
+    window.addEventListener("keydown", listener);
+    return () => window.removeEventListener("keydown", listener);
+  }, []);
 
   const handleSearchFocus = useCallback(() => {
     searchInputRef.current?.focus();
@@ -1091,6 +917,7 @@ export function App() {
               onImportFile={handleImportFile}
               showClipboard={isClipboardSupported}
               clipboardCount={clipboardItems.length}
+              syncState={syncState}
             />
           )}
 
@@ -1120,6 +947,7 @@ export function App() {
                   onImportFile={handleImportFile}
                   showClipboard={isClipboardSupported}
                   clipboardCount={clipboardItems.length}
+                  syncState={syncState}
                 />
               </div>
             </>
@@ -1423,6 +1251,8 @@ export function App() {
               }));
             }}
             onSearchFocus={handleSearchFocus}
+            notes={notes}
+            onSelectNote={handleSelectNote}
             isZenMode={isZenMode}
             isSidebarCollapsed={isSidebarCollapsed}
             isHiddenLocked={filter.section === "hidden"}
