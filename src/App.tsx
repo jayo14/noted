@@ -770,8 +770,9 @@ export function App() {
 
             if (!text.trim()) return;
 
-            // Build a simple SHA-256-like hash using btoa to deduplicate entries
-            const hashInput = text.slice(0, 512);
+            // Hash the whole text (not a prefix) so long items that share a
+            // beginning are not mistaken for duplicates.
+            const hashInput = html ? `${text}\u0000${html}` : text;
             let contentHash: string;
             try {
               const buf = await crypto.subtle.digest(
@@ -781,9 +782,11 @@ export function App() {
               contentHash = Array.from(new Uint8Array(buf))
                 .map((b) => b.toString(16).padStart(2, "0"))
                 .join("")
-                .slice(0, 16);
+                .slice(0, 32);
             } catch {
-              contentHash = btoa(hashInput).slice(0, 16);
+              let h = 5381;
+              for (let i = 0; i < hashInput.length; i++) h = ((h << 5) + h + hashInput.charCodeAt(i)) | 0;
+              contentHash = `${hashInput.length.toString(16)}-${(h >>> 0).toString(16)}`;
             }
 
             const payload: IncomingClipboardPayload = {
