@@ -6,11 +6,9 @@ export * from "./types";
 export * from "./indexeddb";
 export * from "./tauri-sql";
 
-let instance: DatabaseAdapter | null = null;
+let instancePromise: Promise<DatabaseAdapter> | null = null;
 
-export async function getStorageAdapter(): Promise<DatabaseAdapter> {
-  if (instance) return instance;
-
+async function createAdapter(): Promise<DatabaseAdapter> {
   const isTauri =
     typeof window !== "undefined" &&
     Boolean((window as unknown as { __TAURI_INTERNALS__?: unknown }).__TAURI_INTERNALS__);
@@ -19,9 +17,8 @@ export async function getStorageAdapter(): Promise<DatabaseAdapter> {
     try {
       const tauriAdapter = new TauriSqlAdapter();
       await tauriAdapter.init();
-      instance = tauriAdapter;
       console.log("[Storage] Initialized Tauri SQLite adapter");
-      return instance;
+      return tauriAdapter;
     } catch (e) {
       console.warn("[Storage] Tauri SQLite failed to init, falling back to IndexedDB:", e);
     }
@@ -29,7 +26,17 @@ export async function getStorageAdapter(): Promise<DatabaseAdapter> {
 
   const idbAdapter = new IndexedDBAdapter();
   await idbAdapter.init();
-  instance = idbAdapter;
   console.log("[Storage] Initialized IndexedDB adapter");
-  return instance;
+  return idbAdapter;
+}
+
+/** Single shared adapter. The promise is cached so concurrent callers at startup never race to create duplicates. */
+export function getStorageAdapter(): Promise<DatabaseAdapter> {
+  if (!instancePromise) {
+    instancePromise = createAdapter().catch((err) => {
+      instancePromise = null; // allow retry after a failed init
+      throw err;
+    });
+  }
+  return instancePromise;
 }
