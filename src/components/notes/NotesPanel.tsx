@@ -52,10 +52,23 @@ export const NotesPanel: React.FC<NotesPanelProps> = ({
     settingsService.updatePreferences({ notesViewMode: mode });
   };
 
-  const searchResults = useMemo(
-    () => searchService.filterNotes(notes, filter),
-    [notes, filter],
-  );
+  // While a note is open, keep it where it was. Saving bumps updated_at, which
+  // would otherwise make the row jump to the top under the user's cursor.
+  const frozenRef = useRef<{ id: string | null; stamp: string | null }>({ id: null, stamp: null });
+  if (frozenRef.current.id !== selectedNoteId) {
+    const sel = notes.find((n) => n.id === selectedNoteId);
+    frozenRef.current = { id: selectedNoteId, stamp: sel?.updated_at ?? null };
+  }
+
+  const searchResults = useMemo(() => {
+    const { id, stamp } = frozenRef.current;
+    const stable =
+      id && stamp ? notes.map((n) => (n.id === id ? { ...n, updated_at: stamp } : n)) : notes;
+    const results = searchService.filterNotes(stable, filter);
+    // Hand the real (latest) note back so previews stay live.
+    const byId = new Map(notes.map((n) => [n.id, n]));
+    return results.map((r) => ({ ...r, note: byId.get(r.note.id) ?? r.note }));
+  }, [notes, filter, selectedNoteId]);
 
   // Compute most recently edited note for the bottom bar "Last edited: X"
   const mostRecentNote = useMemo(() => {
