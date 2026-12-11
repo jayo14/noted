@@ -1,4 +1,6 @@
 import { describe, it, expect, beforeEach } from "vitest";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import {
   compareSemver,
   formatBytes,
@@ -148,8 +150,15 @@ describe("Updater Service", () => {
   });
 
   describe("CURRENT_APP_VERSION", () => {
-    it("is defined as a semver string", () => {
-      expect(CURRENT_APP_VERSION).toBe("0.1.7");
+    it("is a semver string that matches package.json, tauri.conf.json and Cargo.toml", () => {
+      const root = resolve(__dirname, "..");
+      const pkg = JSON.parse(readFileSync(resolve(root, "package.json"), "utf8"));
+      const tauri = JSON.parse(readFileSync(resolve(root, "src-tauri/tauri.conf.json"), "utf8"));
+      const cargo = readFileSync(resolve(root, "src-tauri/Cargo.toml"), "utf8").match(/^version = "(.+)"/m)?.[1];
+      expect(CURRENT_APP_VERSION).toMatch(/^\d+\.\d+\.\d+/);
+      expect(CURRENT_APP_VERSION).toBe(pkg.version);
+      expect(tauri.version).toBe(pkg.version);
+      expect(cargo).toBe(pkg.version);
     });
   });
 });

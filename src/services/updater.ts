@@ -5,7 +5,10 @@
  * handles semver comparisons, manages update prompts, and triggers downloads.
  */
 
-export const CURRENT_APP_VERSION = "0.1.7";
+import pkg from "../../package.json";
+
+/** Single source of truth: package.json (never hand-edit a second copy). */
+export const CURRENT_APP_VERSION: string = pkg.version;
 export const GITHUB_REPO = "jayo14/noted";
 export const PLAY_STORE_PACKAGE_ID = "com.jayo14.noted";
 export const PLAY_STORE_WEB_URL = `https://play.google.com/store/apps/details?id=${PLAY_STORE_PACKAGE_ID}`;
@@ -64,6 +67,14 @@ export function compareSemver(current: string, latest: string): number {
   }
 
   return 0;
+}
+
+/** True inside the Tauri desktop/Android shell (not a plain browser tab). */
+export function isNativeShell(): boolean {
+  return (
+    typeof window !== "undefined" &&
+    Boolean((window as unknown as { __TAURI_INTERNALS__?: unknown }).__TAURI_INTERNALS__)
+  );
 }
 
 /**
@@ -166,6 +177,9 @@ export function formatReleaseDate(isoString: string): string {
  */
 export async function checkForUpdates(options: { force?: boolean } = {}): Promise<UpdateInfo | null> {
   const { force = false } = options;
+
+  // A browser tab has nothing to install: never nag web users.
+  if (!force && detectPlatform() !== "android" && !isNativeShell()) return null;
 
   if (!force && typeof localStorage !== "undefined") {
     const lastCheckStr = localStorage.getItem(STORAGE_LAST_CHECK_KEY);

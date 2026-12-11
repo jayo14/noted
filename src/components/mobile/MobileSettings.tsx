@@ -753,7 +753,7 @@ export const MobileSettings: React.FC<MobileSettingsProps> = ({
                   Version
                 </div>
                 <div className="text-[12px] text-[var(--text-muted)]">
-                  v{CURRENT_APP_VERSION} (Build 4)
+                  v{CURRENT_APP_VERSION}
                 </div>
               </div>
 

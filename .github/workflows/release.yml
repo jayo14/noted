@@ -83,7 +83,7 @@ jobs:
         with:
           tagName: ${{ github.ref_name || inputs.release_tag }}
           releaseName: "Noted ${{ github.ref_name || inputs.release_tag }}"
-          releaseBody: "Automated release of Noted v${{ github.ref_name || inputs.release_tag }} — Linux (.deb), Windows (.exe NSIS installer), and Android (.apk)."
+          releaseBody: "Automated release of Noted ${{ github.ref_name || inputs.release_tag }} — Linux (.deb), Windows (.exe NSIS installer), and Android (.apk)."
           releaseDraft: false
           prerelease: false
           args: ${{ matrix.args }}
