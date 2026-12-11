@@ -75,6 +75,7 @@ export const MobileHome: React.FC<MobileHomeProps> = ({
     pendingHideNoteId?: string | null;
   }>({ open: false, mode: "unlock", pendingHideNoteId: null });
   const [pullOffset, setPullOffset] = useState(0);
+  const [isTitleCollapsed, setIsTitleCollapsed] = useState(false);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const pullStartYRef = useRef<number | null>(null);
   const [, setPrefs] = useState(() => settingsService.getPreferences());
@@ -233,8 +234,22 @@ export const MobileHome: React.FC<MobileHomeProps> = ({
   return (
     <div className="relative flex h-full w-full flex-col bg-[#F2F2F7] dark:bg-[#000000] text-[var(--text-primary)] select-none overflow-hidden">
       {/* Top Header Row with status bar safe area spacing */}
-      <div className="flex-shrink-0 px-4 pt-[max(0.75rem,calc(env(safe-area-inset-top,0px)+0.5rem))] pb-2 z-20">
-        <header className="flex items-center justify-between">
+      <div
+        className={`flex-shrink-0 px-4 pt-[max(0.75rem,calc(env(safe-area-inset-top,0px)+0.5rem))] pb-2 z-20 transition-[background-color,box-shadow] duration-200 ${
+          isTitleCollapsed
+            ? "bg-[#F2F2F7]/80 dark:bg-black/70 backdrop-blur-xl shadow-[0_0.5px_0_rgba(0,0,0,0.18)]"
+            : ""
+        }`}
+      >
+        <header className="relative flex items-center justify-between">
+          <span
+            aria-hidden={!isTitleCollapsed}
+            className={`pointer-events-none absolute inset-x-0 text-center text-[16px] font-semibold text-[var(--text-primary)] transition-opacity duration-150 ${
+              isTitleCollapsed ? "opacity-100" : "opacity-0"
+            }`}
+          >
+            {title}
+          </span>
           {/* Left: Back/Lock pill when inside a filtered view or Hidden Notes */}
           {isHiddenUnlocked ? (
             <button
@@ -363,9 +378,23 @@ export const MobileHome: React.FC<MobileHomeProps> = ({
             </div>
           </div>
         </header>
+      </div>
 
-        {/* Large Bold Title & Note Count matching Image 2 */}
-        <div className="pt-2 pb-1">
+      {/* Scrollable Grouped Notes Area with Pull-Down-to-Unlock Hidden Notes */}
+      <div
+        ref={scrollContainerRef}
+        onScroll={(e) => {
+          const top = e.currentTarget.scrollTop;
+          setIsTitleCollapsed((prev) => (prev ? top > 18 : top > 44));
+        }}
+        onTouchStart={(e) => e.touches[0] && handlePullStart(e.touches[0].clientY)}
+        onTouchMove={(e) => e.touches[0] && handlePullMove(e.touches[0].clientY)}
+        onTouchEnd={handlePullEnd}
+        onTouchCancel={handlePullEnd}
+        className="flex-1 overflow-y-auto px-4 pb-[calc(6.5rem+env(safe-area-inset-bottom,0px))] no-scrollbar space-y-6"
+      >
+        {/* Large title scrolls away like iOS; the compact title fades into the glass bar */}
+        <div className="pt-1 pb-1">
           <h1 className="text-[34px] font-extrabold text-[var(--text-primary)] tracking-tight leading-tight">
             {title}
           </h1>
@@ -373,17 +402,7 @@ export const MobileHome: React.FC<MobileHomeProps> = ({
             {`${filteredNotes.length} ${filteredNotes.length === 1 ? "Note" : "Notes"}`}
           </p>
         </div>
-      </div>
 
-      {/* Scrollable Grouped Notes Area with Pull-Down-to-Unlock Hidden Notes */}
-      <div
-        ref={scrollContainerRef}
-        onTouchStart={(e) => e.touches[0] && handlePullStart(e.touches[0].clientY)}
-        onTouchMove={(e) => e.touches[0] && handlePullMove(e.touches[0].clientY)}
-        onTouchEnd={handlePullEnd}
-        onTouchCancel={handlePullEnd}
-        className="flex-1 overflow-y-auto px-4 pb-[calc(6.5rem+env(safe-area-inset-bottom,0px))] no-scrollbar space-y-6"
-      >
         {pullOffset > 6 && !isHiddenUnlocked && (
           <div
             className="flex items-center justify-center transition-all duration-150"

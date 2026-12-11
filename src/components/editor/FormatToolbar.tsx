@@ -89,7 +89,7 @@ export const FormatToolbar: React.FC<FormatToolbarProps> = ({
   };
 
   return (
-    <div className="flex h-11 w-full min-w-0 items-center justify-between gap-2 border-b border-[var(--border-subtle)] bg-[var(--bg-editor)] px-3 sm:px-4 select-none">
+    <div className="flex h-11 w-full min-w-0 items-center justify-between gap-2 border-b border-[var(--border-subtle)]/70 bg-[var(--bg-editor)]/75 backdrop-blur-xl backdrop-saturate-150 px-3 sm:px-4 select-none">
       {/* Left Formatting Tools matching Image 1 */}
       <div className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto no-scrollbar">
         {isMobile && onBack && (

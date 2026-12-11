@@ -348,8 +348,9 @@ export const Editor: React.FC<EditorProps> = ({
   }
 
   return (
-    <div className="flex h-full w-full flex-col overflow-hidden bg-[var(--bg-editor)]">
-      {/* Top formatting toolbar matching Image 0 */}
+    <div className="relative flex h-full w-full flex-col overflow-hidden bg-[var(--bg-editor)]">
+      {/* Glass toolbar floats above the canvas so text scrolls beneath it */}
+      <div className="absolute inset-x-0 top-0 z-20">
       <FormatToolbar
         editor={editor}
         isPinned={isPinned}
@@ -364,11 +365,12 @@ export const Editor: React.FC<EditorProps> = ({
         onToggleZenMode={onToggleZenMode}
         onCheckForUpdates={onCheckForUpdates}
       />
+      </div>
 
       {/* Writing canvas scrollable area */}
       <div
         ref={canvasScrollRef}
-        className="relative flex flex-1 flex-col overflow-y-auto px-5 py-6 sm:px-8 md:px-12 lg:px-16 xl:px-24 selection:bg-[var(--selection-bg)]"
+        className="relative flex flex-1 flex-col overflow-y-auto px-5 pb-6 pt-[3.75rem] sm:px-8 md:px-12 lg:px-16 xl:px-24 selection:bg-[var(--selection-bg)]"
       >
         <div className="mx-auto w-full max-w-3xl xl:max-w-4xl 2xl:max-w-5xl flex-1 flex flex-col relative">
           {/* Note Title matching Image 0: bold editorial serif with blinking cursor */}
