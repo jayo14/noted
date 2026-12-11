@@ -131,7 +131,7 @@
 
   :root {
     /* Sans: San Francisco on Apple (system), Inter self-hosted on Win/Android/Linux */
-    --noted-font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --noted-font-family: -apple-system, BlinkMacSystemFont, system-ui, "Inter", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     --noted-editor-font-size: 1rem;
     --noted-editor-line-height: 1.7;
   }
@@ -581,37 +581,6 @@
   box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
 }
 
-/* Apple-inspired liquid glass surface for floating controls */
-.liquid-glass {
-  background: linear-gradient(
-    145deg,
-    rgba(255, 255, 255, 0.76) 0%,
-    rgba(255, 255, 255, 0.48) 100%
-  );
-  backdrop-filter: blur(22px) saturate(185%);
-  -webkit-backdrop-filter: blur(22px) saturate(185%);
-  border: 1px solid rgba(255, 255, 255, 0.65);
-  box-shadow:
-    0 10px 28px -8px rgba(0, 0, 0, 0.16),
-    0 2px 8px -2px rgba(0, 0, 0, 0.08),
-    inset 0 1px 1px rgba(255, 255, 255, 0.85),
-    inset 0 -1px 1px rgba(255, 255, 255, 0.25);
-}
-
-.dark .liquid-glass {
-  background: linear-gradient(
-    145deg,
-    rgba(52, 52, 58, 0.68) 0%,
-    rgba(28, 28, 32, 0.52) 100%
-  );
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  box-shadow:
-    0 12px 30px -8px rgba(0, 0, 0, 0.55),
-    0 2px 10px -2px rgba(0, 0, 0, 0.35),
-    inset 0 1px 1px rgba(255, 255, 255, 0.24),
-    inset 0 -1px 1px rgba(255, 255, 255, 0.06);
-}
-
 /* Mobile & touch responsiveness */
 button,
 [role="button"] {
@@ -647,117 +616,28 @@ button,
   --glass-shadow-light: rgba(0, 0, 0, 0.55);
 }
 
-/* Base liquid glass surface */
-.liquid-glass {
-  position: relative;
-  background: linear-gradient(
-    135deg,
-    var(--glass-bg-light) 0%,
-    var(--glass-bg-light-end) 100%
-  );
-  backdrop-filter: blur(34px) saturate(190%);
-  -webkit-backdrop-filter: blur(34px) saturate(190%);
-  border: 1px solid var(--glass-border-light);
-  box-shadow:
-    0 24px 44px -12px var(--glass-shadow-light),
-    0 6px 16px -6px rgba(0, 0, 0, 0.06),
-    inset 0 1px 0 var(--glass-inner-highlight-light),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.12);
-}
-
-/* Panel variant — dialogs, modals, dropdowns */
-.liquid-glass-panel {
-  position: relative;
-  background: linear-gradient(
-    135deg,
-    var(--glass-bg-light) 0%,
-    var(--glass-bg-light-end) 100%
-  );
-  backdrop-filter: blur(34px) saturate(190%);
-  -webkit-backdrop-filter: blur(34px) saturate(190%);
-  border: 1px solid var(--glass-border-light);
-  box-shadow:
-    0 24px 44px -12px var(--glass-shadow-light),
-    0 6px 16px -6px rgba(0, 0, 0, 0.06),
-    inset 0 1px 0 var(--glass-inner-highlight-light),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.12);
-  border-radius: 1rem;
-}
-
-/* Dropdown variant */
-.liquid-glass-dropdown {
-  position: relative;
-  background: linear-gradient(
-    135deg,
-    var(--glass-bg-light) 0%,
-    var(--glass-bg-light-end) 100%
-  );
-  backdrop-filter: blur(34px) saturate(190%);
-  -webkit-backdrop-filter: blur(34px) saturate(190%);
-  border: 1px solid var(--glass-border-light);
-  box-shadow:
-    0 24px 44px -12px var(--glass-shadow-light),
-    0 6px 16px -6px rgba(0, 0, 0, 0.06),
-    inset 0 1px 0 var(--glass-inner-highlight-light),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.12);
-  border-radius: 0.875rem;
-}
-
-/* Card variant */
-.liquid-glass-card {
-  position: relative;
-  background: linear-gradient(
-    135deg,
-    var(--glass-bg-light) 0%,
-    var(--glass-bg-light-end) 100%
-  );
-  backdrop-filter: blur(34px) saturate(190%);
-  -webkit-backdrop-filter: blur(34px) saturate(190%);
-  border: 1px solid var(--glass-border-light);
-  box-shadow:
-    0 24px 44px -12px var(--glass-shadow-light),
-    0 6px 16px -6px rgba(0, 0, 0, 0.06),
-    inset 0 1px 0 var(--glass-inner-highlight-light),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.12);
-  border-radius: 0.9rem;
-}
-
-/* Button variant — pill-style liquid glass (border-radius set by utility class on the element) */
-.liquid-glass-button {
-  position: relative;
-  background: linear-gradient(
-    135deg,
-    var(--glass-bg-light) 0%,
-    var(--glass-bg-light-end) 100%
-  );
-  backdrop-filter: blur(34px) saturate(190%);
-  -webkit-backdrop-filter: blur(34px) saturate(190%);
-  border: 1px solid var(--glass-border-light);
-  box-shadow:
-    0 24px 44px -12px var(--glass-shadow-light),
-    0 6px 16px -6px rgba(0, 0, 0, 0.06),
-    inset 0 1px 0 var(--glass-inner-highlight-light),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.12);
-}
-
-/* Input variant */
+/* One shared glass recipe; variants only differ by radius. */
+.liquid-glass,
+.liquid-glass-panel,
+.liquid-glass-dropdown,
+.liquid-glass-card,
+.liquid-glass-button,
 .liquid-glass-input {
   position: relative;
-  background: linear-gradient(
-    135deg,
-    var(--glass-bg-light) 0%,
-    var(--glass-bg-light-end) 100%
-  );
-  backdrop-filter: blur(34px) saturate(190%);
-  -webkit-backdrop-filter: blur(34px) saturate(190%);
-  border: 1px solid var(--glass-border-light);
+  background: linear-gradient(135deg, var(--glass-bg-light) 0%, var(--glass-bg-light-end) 100%);
+  backdrop-filter: blur(30px) saturate(180%);
+  -webkit-backdrop-filter: blur(30px) saturate(180%);
+  border: 0.5px solid var(--glass-border-light);
   box-shadow:
-    0 24px 44px -12px var(--glass-shadow-light),
-    0 6px 16px -6px rgba(0, 0, 0, 0.06),
-    inset 0 1px 0 var(--glass-inner-highlight-light),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.12);
-  border-radius: 0.75rem;
+    0 12px 32px -10px var(--glass-shadow-light),
+    0 2px 6px -2px rgba(0, 0, 0, 0.05),
+    inset 0 1px 0 var(--glass-inner-highlight-light);
 }
+
+.liquid-glass-panel { border-radius: 1.25rem; }
+.liquid-glass-dropdown { border-radius: 0.875rem; }
+.liquid-glass-card { border-radius: 0.9rem; }
+.liquid-glass-input { border-radius: 0.75rem; }
 
 /* Glass text readability helpers */
 .glass-text {
@@ -820,7 +700,7 @@ button,
 }
 
 .animate-fuse {
-  animation: liquid-fuse 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  animation: liquid-fuse 0.38s cubic-bezier(0.32, 0.72, 0, 1) forwards;
 }
 
 .animate-unfuse {
@@ -852,15 +732,15 @@ button,
 .liquid-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.30);
-  backdrop-filter: blur(16px) saturate(150%);
-  -webkit-backdrop-filter: blur(16px) saturate(150%);
+  background: rgba(0, 0, 0, 0.16);
+  backdrop-filter: blur(10px) saturate(140%);
+  -webkit-backdrop-filter: blur(10px) saturate(140%);
 }
 
 .dark .liquid-backdrop {
-  background: rgba(0, 0, 0, 0.55);
-  backdrop-filter: blur(20px) saturate(120%);
-  -webkit-backdrop-filter: blur(20px) saturate(120%);
+  background: rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(14px) saturate(120%);
+  -webkit-backdrop-filter: blur(14px) saturate(120%);
 }
 
 /* Pill-shaped glass for toasts and floating controls */
@@ -879,4 +759,12 @@ button,
 .press:active {
   transform: scale(0.94);
   opacity: 0.85;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

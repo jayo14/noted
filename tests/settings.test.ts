@@ -9,7 +9,7 @@ describe("SettingsService", () => {
 
   it("returns default preferences on initial load", () => {
     const prefs = settingsService.getPreferences();
-    expect(prefs.fontFamily).toBe("serif");
+    expect(prefs.fontFamily).toBe("sans");
     expect(prefs.fontSize).toBe("normal");
     expect(prefs.lineHeight).toBe("normal");
     expect(prefs.theme).toBe("system");

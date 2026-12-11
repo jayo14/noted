@@ -37,7 +37,7 @@ export interface AppPreferences {
 }
 
 export const DEFAULT_PREFERENCES: AppPreferences = {
-  fontFamily: "serif",
+  fontFamily: "sans",
   fontSize: "normal",
   lineHeight: "normal",
   spellCheck: true,
@@ -66,7 +66,7 @@ const FONT_PREFS_STORAGE_KEY = "noted_font_prefs";
 
 const FONT_FAMILY_STACKS: Record<FontFamily, string> = {
   serif: '"Newsreader", Georgia, Cambria, "Times New Roman", serif',
-  sans: '"Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+  sans: '-apple-system, BlinkMacSystemFont, system-ui, "Inter", "Segoe UI", Roboto, sans-serif',
   mono: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace',
 };
 
