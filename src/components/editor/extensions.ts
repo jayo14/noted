@@ -120,6 +120,9 @@ export const MarkdownTableAutoRender = Extension.create({
 export function getEditorExtensions(placeholder = "Write freely... (type '/' for commands)") {
   return [
     StarterKit.configure({
+      // StarterKit v3 bundles these; we register our own configured copies below.
+      link: false,
+      underline: false,
       heading: {
         levels: [1, 2, 3],
       },
