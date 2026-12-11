@@ -113,21 +113,38 @@ export const Editor: React.FC<EditorProps> = ({
     return () => document.removeEventListener("mousedown", handleOutside);
   }, []);
 
-  // Debounced save dispatcher
+  // Debounced save dispatcher. The pending payload is kept so it can be flushed
+  // (never dropped) when the user switches notes, hides the window, or quits.
+  const onSaveRef = useRef(onSave);
+  onSaveRef.current = onSave;
+  const pendingSaveRef = useRef<{ noteId: string; title: string; content: JSONContent } | null>(null);
+  const prefsRef = useRef(prefs);
+  prefsRef.current = prefs;
+
+  const flushSave = useCallback(() => {
+    if (saveTimeoutRef.current) {
+      clearTimeout(saveTimeoutRef.current);
+      saveTimeoutRef.current = null;
+    }
+    const pending = pendingSaveRef.current;
+    if (!pending) return;
+    pendingSaveRef.current = null;
+    onSaveRef.current(pending.noteId, pending.title, pending.content, calculateNoteStats(pending.content));
+  }, []);
+
   const triggerSave = useCallback(
     (targetNoteId: string, currentTitle: string, currentContent: JSONContent) => {
+      pendingSaveRef.current = { noteId: targetNoteId, title: currentTitle, content: currentContent };
       if (saveTimeoutRef.current) {
         clearTimeout(saveTimeoutRef.current);
       }
       saveTimeoutRef.current = setTimeout(() => {
-        const computedStats = calculateNoteStats(currentContent);
-        setStats(computedStats);
-        onSave(targetNoteId, currentTitle, currentContent, computedStats);
-        const now = new Date();
-        setDisplayDateTime(`Today, ${now.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`);
+        flushSave();
+        setStats(calculateNoteStats(currentContent));
+        setDisplayDateTime(formatNoteDateTime(new Date().toISOString()));
       }, 350);
     },
-    [onSave],
+    [flushSave],
   );
 
   const editorRef = useRef<ReturnType<typeof useEditor>>(null);
@@ -225,7 +242,7 @@ export const Editor: React.FC<EditorProps> = ({
       setStats(currentStats);
 
       let effectiveTitle = titleRef.current;
-      if (!isTitleExplicitRef.current && prefs.autoGenerateTitle) {
+      if (!isTitleExplicitRef.current && prefsRef.current.autoGenerateTitle) {
         const { title: autoTitle } = extractTitleAndPreview(json, "Untitled");
         effectiveTitle = autoTitle;
         setTitle(autoTitle);
@@ -241,9 +258,7 @@ export const Editor: React.FC<EditorProps> = ({
   // When noteId changes, update editor content and title
   useEffect(() => {
     if (editor && !editor.isDestroyed) {
-      if (saveTimeoutRef.current) {
-        clearTimeout(saveTimeoutRef.current);
-      }
+      flushSave();
       isSettingContentRef.current = true;
       editor.commands.setContent(initialContent || { type: "doc", content: [] }, { emitUpdate: false });
       setTitle(initialTitle);
@@ -263,14 +278,21 @@ export const Editor: React.FC<EditorProps> = ({
     }
   }, [noteId, editor]);
 
-  // Clean up timer on unmount
+  // Flush on unmount, window hide and app quit so the last keystrokes are never lost.
   useEffect(() => {
-    return () => {
-      if (saveTimeoutRef.current) {
-        clearTimeout(saveTimeoutRef.current);
-      }
+    const onHide = () => {
+      if (document.visibilityState === "hidden") flushSave();
     };
-  }, []);
+    document.addEventListener("visibilitychange", onHide);
+    window.addEventListener("pagehide", flushSave);
+    window.addEventListener("beforeunload", flushSave);
+    return () => {
+      document.removeEventListener("visibilitychange", onHide);
+      window.removeEventListener("pagehide", flushSave);
+      window.removeEventListener("beforeunload", flushSave);
+      flushSave();
+    };
+  }, [flushSave]);
 
   const handleTitleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const newTitle = e.target.value;
@@ -403,7 +425,7 @@ export const Editor: React.FC<EditorProps> = ({
                 className="flex items-center gap-1.5 rounded-md px-1.5 py-0.5 text-[12px] font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
               >
                 <Icon name="folder" size={14} className="text-[var(--text-muted)]" />
-                <span>{currentCollection ? currentCollection.name : "Personal"}</span>
+                <span>{currentCollection ? currentCollection.name : "No collection"}</span>
                 <Icon name="expand_more" size={14} className="text-[var(--text-muted)]" />
               </button>
 
@@ -547,13 +569,13 @@ export const Editor: React.FC<EditorProps> = ({
               settingsService.updatePreferences({ fontFamily: nextMode });
             }}
             className="flex items-center gap-1 rounded px-1.5 py-0.5 text-xs font-bold text-[var(--text-primary)] hover:bg-[var(--bg-surface)] transition-colors cursor-pointer"
-            title={`Global font: ${typographyMode === "serif" ? "Newsreader (Serif)" : typographyMode === "sans" ? "Plus Jakarta Sans" : "Monospace"}. Click to switch.`}
+            title={`Global font: ${typographyMode === "serif" ? "Newsreader (Serif)" : typographyMode === "sans" ? "Inter (Sans)" : "Monospace"}. Click to switch.`}
           >
             <span>Aa</span>
           </button>
           {prefs.showWordCount && (
             <span className="text-[11.5px] font-medium text-[var(--text-secondary)]">
-              {stats.words || 147} words
+              {stats.words} {stats.words === 1 ? "word" : "words"}
             </span>
           )}
         </div>
