@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { CheckCircle, AlertCircle, Info, AlertTriangle } from "lucide-react";
-import { subscribeToToasts, Toast, ToastType } from "@/lib/toast";
+import { subscribeToToasts, removeToast, type Toast, type ToastType } from "@/lib/toast";
 
 const typeIcon: Record<ToastType, React.ElementType> = {
   success: CheckCircle,
@@ -10,45 +10,35 @@ const typeIcon: Record<ToastType, React.ElementType> = {
 };
 
 const typeColors: Record<ToastType, string> = {
-  success: "text-emerald-600 dark:text-emerald-400",
-  error: "text-red-500 dark:text-red-400",
-  info: "text-blue-600 dark:text-blue-400",
-  warning: "text-amber-500 dark:text-amber-400",
+  success: "text-emerald-500",
+  error: "text-red-500",
+  info: "text-blue-500",
+  warning: "text-amber-500",
 };
 
-interface ToastItemProps {
-  toast: Toast;
-  onDismiss: () => void;
-}
-
-const ToastItem: React.FC<ToastItemProps> = ({ toast, onDismiss }) => {
+const ToastItem: React.FC<{ toast: Toast }> = ({ toast }) => {
   const Icon = typeIcon[toast.type];
-  const color = typeColors[toast.type];
-
   return (
     <div
-      className={`flex items-start gap-3 rounded-xl p-3 border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-lg animate-fuse ${color}`}
+      role={toast.type === "error" ? "alert" : "status"}
+      className="liquid-glass-pill pointer-events-auto flex max-w-[min(92vw,420px)] items-center gap-3 rounded-full py-2 pl-3.5 pr-2 animate-fuse"
     >
-      <div className="flex-shrink-0 mt-0.5">
-        <Icon size={18} strokeWidth={2.2} />
+      <Icon size={18} strokeWidth={2.2} className={`flex-shrink-0 ${typeColors[toast.type]}`} />
+      <div className="min-w-0 flex-1">
+        <div className="truncate text-[13px] font-semibold text-[var(--text-primary)]">{toast.title}</div>
+        {toast.message && <div className="truncate text-[11px] text-[var(--text-muted)]">{toast.message}</div>}
       </div>
-      <div className="flex-1 min-w-0">
-        <div className="text-sm font-semibold text-[var(--text-primary)]">
-          {toast.title}
-        </div>
-        {toast.message && (
-          <div className="text-xs text-[var(--text-muted)] mt-0.5">
-            {toast.message}
-          </div>
-        )}
-      </div>
-      <button
-        onClick={onDismiss}
-        className="flex-shrink-0 rounded-lg p-1 text-[var(--text-muted)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
-        aria-label="Dismiss"
-      >
-        <span className="sr-only">Dismiss</span>
-      </button>
+      {toast.action && (
+        <button
+          onClick={() => {
+            toast.action?.onClick();
+            removeToast(toast.id);
+          }}
+          className="press flex-shrink-0 rounded-full bg-[var(--accent)] px-3 py-1 text-[12px] font-semibold text-[var(--accent-contrast)] cursor-pointer"
+        >
+          {toast.action.label}
+        </button>
+      )}
     </div>
   );
 };
@@ -56,26 +46,16 @@ const ToastItem: React.FC<ToastItemProps> = ({ toast, onDismiss }) => {
 export const ToastContainer: React.FC = () => {
   const [toasts, setToasts] = useState<Toast[]>([]);
 
-  useEffect(() => {
-    const unsub = subscribeToToasts((state) => {
-      setToasts(state.toasts);
-    });
-    return unsub;
-  }, []);
+  useEffect(() => subscribeToToasts((state) => setToasts(state.toasts)), []);
 
   return (
-    <div className="fixed top-4 right-4 z-[60] flex flex-col gap-2 pointer-events-none">
+    <div
+      className="pointer-events-none fixed inset-x-0 z-[80] flex flex-col-reverse items-center gap-2 px-3"
+      style={{ bottom: "calc(var(--safe-area-bottom) + 72px)" }}
+      aria-live="polite"
+    >
       {toasts.map((toast) => (
-        <ToastItem
-          key={toast.id}
-          toast={toast}
-          onDismiss={() => {
-            // Import dynamically to avoid circular issues
-            import("@/lib/toast").then(({ removeToast }) => {
-              removeToast(toast.id);
-            });
-          }}
-        />
+        <ToastItem key={toast.id} toast={toast} />
       ))}
     </div>
   );

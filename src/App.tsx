@@ -411,13 +411,26 @@ export function App() {
     [notes, selectedNoteId],
   );
 
+  const undoDelete = useCallback(async (noteId: string) => {
+    const restored = await noteService.restoreNote(noteId);
+    if (!restored) return;
+    setNotes(await noteService.getAllNotes(true));
+    setSelectedNoteId(noteId);
+  }, []);
+
   const handleDeleteNoteById = useCallback(
     async (noteId: string) => {
       const note = notes.find((n) => n.id === noteId);
       await noteService.softDeleteNote(noteId);
       const updatedNotes = await noteService.getAllNotes(true);
       setNotes(updatedNotes);
-      addToast({ type: "success", title: "Note moved to trash", message: note?.title || "Note" });
+      addToast({
+        type: "success",
+        title: "Moved to Trash",
+        message: note?.title || "Note",
+        duration: 6000,
+        action: { label: "Undo", onClick: () => void undoDelete(noteId) },
+      });
 
       if (selectedNoteId === noteId) {
         const active = updatedNotes.filter((n) => n.deleted_at === null);
@@ -433,7 +446,13 @@ export function App() {
     await noteService.softDeleteNote(selectedNoteId);
     const updatedNotes = await noteService.getAllNotes(true);
     setNotes(updatedNotes);
-    addToast({ type: "success", title: "Note moved to trash", message: note?.title || "Note" });
+    addToast({
+      type: "success",
+      title: "Moved to Trash",
+      message: note?.title || "Note",
+      duration: 6000,
+      action: { label: "Undo", onClick: () => void undoDelete(selectedNoteId) },
+    });
 
     const active = updatedNotes.filter((n) => n.deleted_at === null);
     if (active.length > 0) {
