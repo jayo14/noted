@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import type { ThemePreference } from "@/types";
+import type { GlassMode, ThemePreference } from "@/types";
 import { authService, type AuthUser } from "@/services/authService";
 import {
   settingsService,
@@ -42,6 +42,10 @@ export interface MobileSettingsProps {
   onClose: () => void;
   theme: ThemePreference;
   onThemeChange: (theme: ThemePreference) => void;
+  glassMode: GlassMode;
+  reduceTransparency: boolean;
+  onGlassModeChange: (mode: GlassMode) => void;
+  onReduceTransparencyChange: (enabled: boolean) => void;
   pendingSyncCount: number;
   lastSyncedAt: string | null;
   onTriggerSync: () => Promise<void>;
@@ -58,6 +62,10 @@ export const MobileSettings: React.FC<MobileSettingsProps> = ({
   onClose,
   theme,
   onThemeChange,
+  glassMode,
+  reduceTransparency,
+  onGlassModeChange,
+  onReduceTransparencyChange,
   pendingSyncCount,
   lastSyncedAt,
   onTriggerSync,
@@ -451,6 +459,58 @@ export const MobileSettings: React.FC<MobileSettingsProps> = ({
                   );
                 })}
               </div>
+            </div>
+
+            {/* Style: Classic vs Glass toggle */}
+            <div className="ml-4 border-t border-black/[0.06] dark:border-white/[0.08]" />
+            <div className="p-4 flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <Sliders size={18} className="text-[var(--text-muted)]" />
+                <span className="text-[14px] font-semibold text-[var(--text-primary)]">Style</span>
+              </div>
+
+              <div className="flex rounded-full bg-black/5 dark:bg-white/10 p-1">
+                {[
+                  { id: "classic", label: "Classic" },
+                  { id: "glass", label: "Glass" },
+                ]
+                  .map((s) => {
+                    const isActive = glassMode === s.id;
+                    return (
+                      <button
+                        key={s.id}
+                        onClick={() => onGlassModeChange(s.id as GlassMode)}
+                        className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer ${
+                          isActive
+                            ? "bg-white dark:bg-[#2C2C2E] text-[var(--text-primary)] shadow-xs"
+                            : "text-[var(--text-muted)]"
+                        }`}
+                      >
+                        {s.label}
+                        {isActive && <Check size={11} className="text-[var(--text-primary)]" />}
+                      </button>
+                    );
+                  })}
+              </div>
+            </div>
+
+            {/* Reduce Transparency toggle */}
+            <div className="ml-4 border-t border-black/[0.06] dark:border-white/[0.08]" />
+            <div className="p-4 flex items-center justify-between">
+              <div>
+                <div className="text-[14px] font-semibold text-[var(--text-primary)]">
+                  Reduce Transparency
+                </div>
+                <div className="text-[12px] text-[var(--text-muted)]">
+                  Glass and blur effects are turned off and a solid background is used.
+                </div>
+              </div>
+              <input
+                type="checkbox"
+                checked={reduceTransparency}
+                onChange={(e) => onReduceTransparencyChange(e.target.checked)}
+                className="h-6 w-11 rounded-full appearance-none bg-black/10 dark:bg-white/20 checked:bg-[#141312] dark:checked:bg-white relative cursor-pointer transition-colors duration-200 before:content-[''] before:absolute before:top-0.5 before:left-0.5 before:h-5 before:w-5 before:rounded-full before:bg-white dark:before:bg-[#141312] before:shadow-xs before:transition-transform before:duration-200 checked:before:translate-x-5"
+              />
             </div>
 
             {/* Typography Font Family */}

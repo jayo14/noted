@@ -1234,6 +1234,16 @@ export function App() {
             onClose={() => setIsSettingsOpen(false)}
             theme={theme}
             onThemeChange={handleThemeChange}
+            glassMode={glassMode}
+            reduceTransparency={reduceTransparency}
+            onGlassModeChange={(mode: GlassMode) => {
+              setGlassMode(mode);
+              settingsService.updatePreferences({ glassMode: mode });
+            }}
+            onReduceTransparencyChange={(enabled: boolean) => {
+              setReduceTransparency(enabled);
+              settingsService.updatePreferences({ reduceTransparency: enabled });
+            }}
             pendingSyncCount={pendingSyncCount}
             lastSyncedAt={lastSyncedAt}
             onTriggerSync={async () => {

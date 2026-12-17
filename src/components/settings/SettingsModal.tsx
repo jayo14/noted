@@ -1,7 +1,7 @@
 import { SettingRow, ToggleSwitch } from "./controls";
 import { ShortcutsTab } from "./ShortcutsTab";
 import React, { useState, useEffect } from "react";
-import type { ThemePreference } from "@/types";
+import type { GlassMode, ThemePreference } from "@/types";
 import { authService, type AuthUser } from "@/services/authService";
 import {
   settingsService,
@@ -36,6 +36,10 @@ interface SettingsModalProps {
   onClose: () => void;
   theme: ThemePreference;
   onThemeChange: (theme: ThemePreference) => void;
+  glassMode: GlassMode;
+  reduceTransparency: boolean;
+  onGlassModeChange: (mode: GlassMode) => void;
+  onReduceTransparencyChange: (enabled: boolean) => void;
   pendingSyncCount: number;
   lastSyncedAt: string | null;
   onTriggerSync: () => Promise<void>;
@@ -52,6 +56,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   onClose,
   theme,
   onThemeChange,
+  glassMode,
+  reduceTransparency,
+  onGlassModeChange,
+  onReduceTransparencyChange,
   pendingSyncCount,
   lastSyncedAt,
   onTriggerSync,
@@ -128,6 +136,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         onClose={onClose}
         theme={theme}
         onThemeChange={onThemeChange}
+        glassMode={glassMode}
+        reduceTransparency={reduceTransparency}
+        onGlassModeChange={onGlassModeChange}
+        onReduceTransparencyChange={onReduceTransparencyChange}
         pendingSyncCount={pendingSyncCount}
         lastSyncedAt={lastSyncedAt}
         onTriggerSync={onTriggerSync}
