@@ -499,7 +499,7 @@ export const MobileHome: React.FC<MobileHomeProps> = ({
       {/* Floating Bottom Pill Bar: Liquid-Glass Search Bar + Circular Compose Button */}
       <div className="fixed bottom-0 left-0 right-0 z-30 flex items-center justify-between gap-3 px-4 pb-[max(1.25rem,calc(env(safe-area-inset-bottom,0px)+0.75rem))] pt-2 pointer-events-none">
         {/* Floating Liquid-Glass Pill Search Bar */}
-        <div className="liquid-glass pointer-events-auto flex flex-1 min-w-[140px] items-center gap-2.5 rounded-full px-4 py-2.5 max-w-[260px] sm:max-w-[280px] transition-all">
+        <div className={`pointer-events-auto flex flex-1 min-w-[140px] items-center gap-2.5 rounded-full px-4 py-2.5 max-w-[260px] sm:max-w-[280px] transition-all ${shouldUseGlass ? "liquid-glass" : "bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.1] shadow-xs"}`}>
           <Search size={18} className="text-[var(--text-muted)] flex-shrink-0" />
           <input
             type="text"
@@ -522,7 +522,7 @@ export const MobileHome: React.FC<MobileHomeProps> = ({
         {/* Floating Liquid-Glass Circular Compose/New Note Button */}
         <button
           onClick={onCreateNote}
-          className="liquid-glass-button pointer-events-auto flex h-12 w-12 min-h-[48px] min-w-[48px] flex-shrink-0 items-center justify-center rounded-full text-[var(--text-primary)] active:scale-90 transition-transform cursor-pointer shadow-lg"
+          className={`pointer-events-auto flex h-12 w-12 min-h-[48px] min-w-[48px] flex-shrink-0 items-center justify-center rounded-full text-[var(--text-primary)] active:scale-90 transition-transform cursor-pointer shadow-lg ${shouldUseGlass ? "liquid-glass-button" : "bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.1] shadow-xs"}`}
           aria-label="New Note"
           title="New Note"
         >
