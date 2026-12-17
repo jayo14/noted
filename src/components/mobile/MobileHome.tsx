@@ -64,6 +64,8 @@ export const MobileHome: React.FC<MobileHomeProps> = ({
   onCheckForUpdates,
   isCheckingUpdate = false,
   isLoading = false,
+  glassMode,
+  reduceTransparency,
 }) => {
   const [filterPill, setFilterPill] = useState<"all" | "pinned" | "later" | "archive">("all");
   const [searchQuery, setSearchQuery] = useState("");
@@ -83,6 +85,17 @@ export const MobileHome: React.FC<MobileHomeProps> = ({
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const pullStartYRef = useRef<number | null>(null);
   const [, setPrefs] = useState(() => settingsService.getPreferences());
+
+  // Whether liquid-glass surfaces should render (glass mode on, transparency not reduced)
+  const shouldUseGlass = glassMode === "glass" && !reduceTransparency;
+
+  // Surface classes: liquid-glass frosted sheet vs solid classic sheet
+  const glassSurface = shouldUseGlass
+    ? "liquid-glass liquid-glass-panel border-black/[0.08] dark:border-white/[0.1]"
+    : "bg-[#F2F2F7] dark:bg-[#000000]";
+  const glassButton = shouldUseGlass
+    ? "liquid-glass-button shadow-sm"
+    : "bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.1] shadow-xs";
 
   useEffect(() => {
     return settingsService.subscribe(setPrefs);
@@ -236,13 +249,18 @@ export const MobileHome: React.FC<MobileHomeProps> = ({
   }, [isHiddenUnlocked, filterPill, filter.collectionId, collections]);
 
   return (
-    <div className="relative flex h-full w-full flex-col bg-[#F2F2F7] dark:bg-[#000000] text-[var(--text-primary)] select-none overflow-hidden">
+    <div className={`relative flex h-full w-full flex-col ${glassSurface} text-[var(--text-primary)] select-none overflow-hidden`}>
       {/* Top Header Row with status bar safe area spacing */}
       <div
-        className={`flex-shrink-0 px-4 pt-[max(0.75rem,calc(env(safe-area-inset-top,0px)+0.5rem))] pb-2 z-20 transition-[background-color,box-shadow] duration-200 ${
-          isTitleCollapsed
-            ? "bg-[#F2F2F7]/80 dark:bg-black/70 backdrop-blur-xl shadow-[0_0.5px_0_rgba(0,0,0,0.18)]"
-            : ""
+        className={`flex-shrink-0 px-4 pt-[max(0.75rem,calc(env(safe-area-inset-top,0px)+0.5rem))] pb-2 z-20 transition-all duration-200 ${
+          shouldUseGlass
+            ? "liquid-glass liquid-glass-panel border-black/[0.08] dark:border-white/[0.1]"
+            : "transition-[background-color,box-shadow]"
+        } ${isTitleCollapsed
+          ? shouldUseGlass
+            ? "shadow-[0_0.5px_0_rgba(0,0,0,0.18)]"
+            : "bg-[#F2F2F7]/80 dark:bg-black/70 backdrop-blur-xl shadow-[0_0.5px_0_rgba(0,0,0,0.18)]"
+          : ""
         }`}
       >
         <header className="relative flex items-center justify-between">
@@ -258,7 +276,7 @@ export const MobileHome: React.FC<MobileHomeProps> = ({
           {isHiddenUnlocked ? (
             <button
               onClick={() => setIsHiddenUnlocked(false)}
-              className="flex h-11 items-center gap-1.5 rounded-full bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.1] shadow-xs px-3.5 text-[13.5px] font-semibold text-[var(--text-primary)] active:scale-95 transition-all cursor-pointer"
+              className={`flex h-11 items-center gap-1.5 rounded-full ${glassButton} px-3.5 text-[13.5px] font-semibold text-[var(--text-primary)] active:scale-95 transition-all cursor-pointer`}
               aria-label="Lock hidden notes"
             >
               <Lock size={15} strokeWidth={2.2} />
@@ -270,7 +288,7 @@ export const MobileHome: React.FC<MobileHomeProps> = ({
                 setFilterPill("all");
                 onFilterSection("all");
               }}
-              className="flex h-11 w-11 min-h-[44px] min-w-[44px] items-center justify-center rounded-full bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.1] shadow-xs text-[var(--text-primary)] active:scale-90 transition-all cursor-pointer"
+              className={`flex h-11 w-11 min-h-[44px] min-w-[44px] items-center justify-center rounded-full ${glassButton} text-[var(--text-primary)] active:scale-90 transition-all cursor-pointer`}
               aria-label="Back to all notes"
             >
               <ChevronLeft size={24} strokeWidth={2.4} />
@@ -283,7 +301,7 @@ export const MobileHome: React.FC<MobileHomeProps> = ({
           <div className="flex items-center gap-2">
             <button
               onClick={onOpenSettings}
-              className="flex h-11 w-11 min-h-[44px] min-w-[44px] items-center justify-center rounded-full bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.1] shadow-xs text-[var(--text-primary)] active:scale-90 transition-all cursor-pointer"
+              className={`flex h-11 w-11 min-h-[44px] min-w-[44px] items-center justify-center rounded-full ${glassButton} text-[var(--text-primary)] active:scale-90 transition-all cursor-pointer`}
               aria-label="Settings"
               title="Settings"
             >
@@ -293,7 +311,7 @@ export const MobileHome: React.FC<MobileHomeProps> = ({
             <div className="relative">
               <button
                 onClick={() => setIsMenuOpen((prev) => !prev)}
-                className="flex h-11 w-11 min-h-[44px] min-w-[44px] items-center justify-center rounded-full bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.1] shadow-xs text-[var(--text-primary)] active:scale-90 transition-all cursor-pointer"
+                className={`flex h-11 w-11 min-h-[44px] min-w-[44px] items-center justify-center rounded-full ${glassButton} text-[var(--text-primary)] active:scale-90 transition-all cursor-pointer`}
                 aria-label="More options"
               >
                 <MoreHorizontal size={22} strokeWidth={2.4} />
@@ -306,7 +324,9 @@ export const MobileHome: React.FC<MobileHomeProps> = ({
                   className="fixed inset-0 z-30"
                   onClick={() => setIsMenuOpen(false)}
                 />
-                <div className="absolute right-0 top-12 z-40 w-52 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.1] p-2 shadow-2xl animate-in fade-in zoom-in-95 duration-150 text-[14px]">
+                <div className={`absolute right-0 top-12 z-40 w-52 rounded-[22px] p-2 shadow-2xl animate-in fade-in zoom-in-95 duration-150 text-[14px] ${
+                  shouldUseGlass ? "liquid-glass liquid-glass-card border-black/[0.08] dark:border-white/[0.1]" : "bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.1]"
+                }`}>
                   <button
                     onClick={() => {
                       setFilterPill("all");
