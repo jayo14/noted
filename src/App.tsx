@@ -174,7 +174,10 @@ export function App() {
       media.addEventListener("change", listener);
       return () => media.removeEventListener("change", listener);
     }
-  }, [theme]);
+
+    // Reduce Transparency accessibility — disable backdrop blur on glass surfaces
+    root.classList.toggle("reduce-transparency", reduceTransparency);
+  }, [theme, reduceTransparency]);
 
   // Initial data load
   const loadStartedRef = useRef<Promise<void> | null>(null);
