@@ -51,6 +51,7 @@ export interface DeviceInfo {
 }
 
 export type ThemePreference = "light" | "dark" | "system";
+export type GlassMode = "classic" | "glass";
 
 export type NavSection = "all" | "pinned" | "today" | "archive" | "collection" | "trash" | "clipboard" | "settings" | "hidden";
 

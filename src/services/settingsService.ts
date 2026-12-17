@@ -1,4 +1,4 @@
-import type { ThemePreference } from "@/types";
+import type { GlassMode, ThemePreference } from "@/types";
 import { getStorageAdapter } from "@/lib/storage";
 
 export type AccentColor = "default" | "warm" | "slate" | "sage";
@@ -30,6 +30,8 @@ export interface AppPreferences {
   noteListDensity: NoteListDensity;
   notesViewMode: NotesViewMode;
   showChecklistPreview: boolean;
+  glassMode: GlassMode;
+  reduceTransparency: boolean;
 
   // Cloud & Data
   confirmBeforeDelete: boolean;
@@ -55,6 +57,8 @@ export const DEFAULT_PREFERENCES: AppPreferences = {
   noteListDensity: "comfortable",
   notesViewMode: "list",
   showChecklistPreview: true,
+  glassMode: "glass",
+  reduceTransparency: false,
 
   confirmBeforeDelete: true,
   autoSaveDelayMs: 350,
