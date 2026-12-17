@@ -3,7 +3,7 @@ import type { DatabaseAdapter } from "./types";
 import { generateUUID, nowISO } from "@/lib/utils";
 
 const DB_NAME = "noted_local_db";
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 
 export class IndexedDBAdapter implements DatabaseAdapter {
   private db: IDBDatabase | null = null;
@@ -69,6 +69,7 @@ export class IndexedDBAdapter implements DatabaseAdapter {
           clipboardStore.createIndex("content_hash", "content_hash", { unique: true });
           clipboardStore.createIndex("last_copied_at", "last_copied_at", { unique: false });
           clipboardStore.createIndex("is_pinned", "is_pinned", { unique: false });
+          console.log("[IndexedDB] Created missing \"clipboard\" object store (migration to v2)");
         }
       };
     });
