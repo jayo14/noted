@@ -33,6 +33,7 @@ import {
   FolderDown,
   Lock,
   Fingerprint,
+  AlertTriangle,
 } from "lucide-react";
 import { hiddenNotesService, type BiometricAvailability } from "@/services/hiddenNotesService";
 import { HiddenNotesPinModal, type HiddenPinModalMode } from "./HiddenNotesPinModal";
@@ -85,6 +86,7 @@ export const MobileSettings: React.FC<MobileSettingsProps> = ({
   const [isSyncing, setIsSyncing] = useState(false);
   const [isSaved, setIsSaved] = useState(false);
   const [showCloudConfig, setShowCloudConfig] = useState(false);
+  const [showUnsupportedDialog, setShowUnsupportedDialog] = useState(false);
 
   // Auth form state
   const [showAuthForm, setShowAuthForm] = useState(false);
@@ -479,7 +481,10 @@ export const MobileSettings: React.FC<MobileSettingsProps> = ({
                     return (
                       <button
                         key={s.id}
-                        onClick={() => onGlassModeChange(s.id as GlassMode)}
+                        onClick={() => {
+                        if (s.id === "glass") setShowUnsupportedDialog(true);
+                        onGlassModeChange(s.id as GlassMode);
+                      }}
                         className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer ${
                           isActive
                             ? "bg-white dark:bg-[#2C2C2E] text-[var(--text-primary)] shadow-xs"
@@ -864,6 +869,53 @@ export const MobileSettings: React.FC<MobileSettingsProps> = ({
           void refreshHiddenSecurity();
         }}
       />
+
+      {/* Unsupported Device Glass Dialog */}
+      {showUnsupportedDialog && (
+        <div
+          className="fixed inset-0 z-60 flex items-center justify-center bg-black/50 backdrop-blur-sm px-6 animate-in fade-in duration-200"
+          onClick={() => setShowUnsupportedDialog(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Unsupported Device"
+        >
+          <div
+            className="w-full max-w-xs rounded-[22px] bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.1] p-5 shadow-2xl text-center animate-in zoom-in-95 duration-200"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-full bg-amber-500/12 text-amber-400">
+              <AlertTriangle size={20} strokeWidth={2.2} />
+            </div>
+            <h3 className="text-[17px] font-bold text-[var(--text-primary)] tracking-tight">
+              Unsupported Device
+            </h3>
+            <p className="mt-1.5 text-[13.5px] text-[var(--text-muted)] leading-snug">
+              Transparency effects such as blur and refraction can freeze or slow down
+              Noted on this device, so a simpler look is used. If Noted stops responding,
+              the simpler look returns at the next launch.
+            </p>
+            <div className="mt-5 flex items-center gap-2.5">
+              <button
+                type="button"
+                onClick={() => {
+                  setShowUnsupportedDialog(false);
+                  onGlassModeChange("classic");
+                }}
+                className="flex-1 rounded-xl bg-black/[0.06] dark:bg-white/[0.1] py-2.5 text-[14px] font-semibold text-[var(--text-primary)] active:scale-95 transition-transform cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowUnsupportedDialog(false)}
+                className="flex-1 rounded-xl bg-[#141312] dark:bg-[var(--accent)] py-2.5 text-[14px] font-semibold text-[var(--accent-contrast)] active:scale-95 transition-transform cursor-pointer"
+              >
+                OK
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
