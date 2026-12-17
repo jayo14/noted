@@ -487,6 +487,8 @@ export const MobileHome: React.FC<MobileHomeProps> = ({
                   onTogglePin={onTogglePinNote ? (note) => onTogglePinNote(note.id) : undefined}
                   onHoldNote={onToggleHideNote ? (note) => setHeldNote(note) : undefined}
                   pendingDeleteNoteId={pendingDeleteNote?.id ?? null}
+                  glassMode={glassMode}
+                  reduceTransparency={reduceTransparency}
                 />
               </div>
             ))}

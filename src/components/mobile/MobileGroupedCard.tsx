@@ -1,5 +1,5 @@
 import React, { useMemo, useRef, useState, useEffect } from "react";
-import type { Note, Collection } from "@/types";
+import type { GlassMode, Note, Collection } from "@/types";
 import { formatNoteDateLabel, extractNoteSnippet } from "@/lib/dateGrouping";
 import { classifyNoteIcon } from "@/lib/noteClassifier";
 import { Icon } from "@/components/ui/Icon";
@@ -13,6 +13,8 @@ interface MobileGroupedCardProps {
   onTogglePin?: (note: Note) => void;
   onHoldNote?: (note: Note) => void;
   pendingDeleteNoteId?: string | null;
+  glassMode: GlassMode;
+  reduceTransparency: boolean;
 }
 
 interface SwipeableNoteRowProps {
@@ -24,6 +26,8 @@ interface SwipeableNoteRowProps {
   onTogglePin?: (note: Note) => void;
   onHoldNote?: (note: Note) => void;
   isPendingDelete: boolean;
+  glassMode: GlassMode;
+  reduceTransparency: boolean;
 }
 
 const SWIPE_ACTION_THRESHOLD = 72;
@@ -39,6 +43,8 @@ const SwipeableNoteRow: React.FC<SwipeableNoteRowProps> = React.memo(({
   onTogglePin,
   onHoldNote,
   isPendingDelete,
+  glassMode,
+  reduceTransparency,
 }) => {
   const [offsetX, setOffsetX] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
@@ -76,6 +82,12 @@ const SwipeableNoteRow: React.FC<SwipeableNoteRowProps> = React.memo(({
   const dateLabel = formatNoteDateLabel(note.updated_at || note.created_at);
   const snippet = extractNoteSnippet(note);
   const iconMeta = classifyNoteIcon(note, collectionName === "Notes" ? undefined : collectionName);
+
+  // Liquid-glass surface for the note row icon
+  const shouldUseGlass = glassMode === "glass" && !reduceTransparency;
+  const iconGlass = shouldUseGlass
+    ? "bg-black/[0.05] dark:bg-white/[0.07] border border-black/[0.06] dark:border-white/[0.1] shadow-xs"
+    : "bg-[#F3F0EA] dark:bg-white/[0.07] border border-black/[0.04] dark:border-white/[0.06]";
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.button !== 0) return;
@@ -258,7 +270,7 @@ const SwipeableNoteRow: React.FC<SwipeableNoteRowProps> = React.memo(({
         <div className="flex items-start gap-3 px-4 py-3">
           {/* Smart context-aware icon */}
           <div
-            className="mt-0.5 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl bg-[#F3F0EA] dark:bg-white/[0.07] text-[var(--text-primary)] border border-black/[0.04] dark:border-white/[0.06]"
+            className={`mt-0.5 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl ${iconGlass} text-[var(--text-primary)]`}
             title={iconMeta.categoryName}
           >
             <Icon name={iconMeta.icon} size={17} strokeWidth={1.9} />
@@ -326,6 +338,8 @@ export const MobileGroupedCard: React.FC<MobileGroupedCardProps> = React.memo(({
   onTogglePin,
   onHoldNote,
   pendingDeleteNoteId = null,
+  glassMode,
+  reduceTransparency,
 }) => {
   const collectionMap = useMemo(() => {
     const map = new Map<string, Collection>();
@@ -335,10 +349,16 @@ export const MobileGroupedCard: React.FC<MobileGroupedCardProps> = React.memo(({
     return map;
   }, [collections]);
 
+  // Liquid-glass surface for the grouped card
+  const shouldUseGlass = glassMode === "glass" && !reduceTransparency;
+  const cardSurface = shouldUseGlass
+    ? "liquid-glass liquid-glass-card border-black/[0.08] dark:border-white/[0.1]"
+    : "bg-white dark:bg-[#1C1C1E] border border-black/[0.04] dark:border-white/[0.06] shadow-2xs";
+
   if (!notes || notes.length === 0) return null;
 
   return (
-    <div className="w-full rounded-[22px] bg-white dark:bg-[#1C1C1E] border border-black/[0.04] dark:border-white/[0.06] shadow-2xs overflow-hidden">
+    <div className={`w-full rounded-[22px] ${cardSurface} overflow-hidden`}>
       {notes.map((note, index) => {
         const collection = note.collection_id ? collectionMap.get(note.collection_id) : undefined;
         const collectionName = collection?.name || "Notes";
@@ -354,6 +374,8 @@ export const MobileGroupedCard: React.FC<MobileGroupedCardProps> = React.memo(({
             onTogglePin={onTogglePin}
             onHoldNote={onHoldNote}
             isPendingDelete={pendingDeleteNoteId === note.id}
+            glassMode={glassMode}
+            reduceTransparency={reduceTransparency}
           />
         );
       })}
