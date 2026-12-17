@@ -5,6 +5,7 @@ import {
   ChevronLeft,
   Check,
   Share2,
+  Undo2,
   Table as TableIcon,
   Paperclip,
   List,
@@ -54,6 +55,12 @@ export const MobileEditor: React.FC<MobileEditorProps> = ({
   const [keyboardHeight, setKeyboardHeight] = useState(0);
   const [isKeyboardOpen, setIsKeyboardOpen] = useState(false);
   const titleInputRef = useRef<HTMLInputElement>(null);
+
+  // Whether liquid-glass surfaces should render (glass mode on, transparency not reduced)
+  const shouldUseGlass = prefs.glassMode === "glass" && !prefs.reduceTransparency;
+  const glassButton = shouldUseGlass
+    ? "liquid-glass-button shadow-sm"
+    : "bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.1] shadow-xs";
 
   useEffect(() => {
     return settingsService.subscribe(setPrefs);
@@ -155,37 +162,35 @@ export const MobileEditor: React.FC<MobileEditorProps> = ({
 
   return (
     <div className="relative flex h-full w-full flex-col bg-white dark:bg-[#000000] text-[var(--text-primary)] select-none overflow-hidden">
-      {/* Top Header Row with status bar safe area spacing matching Image 1 */}
-      <header className="flex w-full items-center justify-between px-4 pt-[max(0.75rem,calc(env(safe-area-inset-top,0px)+0.5rem))] pb-2 flex-shrink-0 z-20">
-        {/* Left: Circular Back button (<) matching Image 1 */}
+      {/* Top Header Row with status bar safe area spacing matching Image 8 */}
+      <header className={`flex w-full items-center justify-between px-4 pt-[max(0.75rem,calc(env(safe-area-inset-top,0px)+0.5rem))] pb-2 flex-shrink-0 z-20 ${shouldUseGlass ? "liquid-glass liquid-glass-panel border-black/[0.08] dark:border-white/[0.1]" : "bg-white dark:bg-[#000000] border-b border-black/[0.04] dark:border-white/[0.06]"}`}>
+        {/* Left: Circular Back button (<) matching Image 8 */}
         <button
           onClick={onBack}
-          className="flex h-11 w-11 min-h-[44px] min-w-[44px] items-center justify-center rounded-full bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.1] shadow-xs text-[var(--text-primary)] active:scale-90 transition-all cursor-pointer"
+          className={`flex h-11 w-11 min-h-[44px] min-w-[44px] items-center justify-center rounded-full ${glassButton} text-[var(--text-primary)] active:scale-90 transition-all cursor-pointer`}
           aria-label="Back to notes"
         >
           <ChevronLeft size={24} strokeWidth={2.4} />
         </button>
 
-        {/* Center: Live smart context-aware pill */}
-        <div
-          className="flex items-center gap-1.5 rounded-full bg-[#F6F3EE] dark:bg-[#1C1C1E] border border-black/[0.05] dark:border-white/[0.08] px-3 py-1 text-[11.5px] font-medium text-[var(--text-secondary)] shadow-2xs"
-          title={contextMeta.accessibleLabel}
-        >
-          <Icon name={contextMeta.icon} size={13} className="text-[var(--text-primary)]" />
-          <span>{contextMeta.categoryName}</span>
-          {contextMeta.taskStats && (
-            <span className="ml-0.5 tabular-nums text-[var(--text-muted)]">
-              {contextMeta.taskStats.completed}/{contextMeta.taskStats.total}
-            </span>
-          )}
-        </div>
+        {/* Undo + Share + More actions */}
+        <div className="flex items-center gap-2">
+          {/* Undo */}
+          <button
+            onClick={() => editor.chain().focus().undo().run()}
+            disabled={!editor.can().undo()}
+            className={`flex h-11 w-11 min-h-[44px] min-w-[44px] items-center justify-center rounded-full ${glassButton} ${!editor.can().undo() ? "opacity-30" : ""} text-[var(--text-primary)] active:scale-90 transition-all cursor-pointer disabled:pointer-events-none`}
+            title="Undo"
+            aria-label="Undo"
+          >
+            <Undo2 size={20} strokeWidth={2.4} />
+          </button>
 
-        {/* Right: Share button + Done button (✓) */}
-        <div className="flex items-center gap-2.5">
+          {/* Share */}
           {onShare && (
             <button
               onClick={onShare}
-              className="flex h-11 w-11 min-h-[44px] min-w-[44px] items-center justify-center rounded-full bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/[0.1] shadow-xs text-[var(--text-primary)] active:scale-90 transition-all cursor-pointer"
+              className={`flex h-11 w-11 min-h-[44px] min-w-[44px] items-center justify-center rounded-full ${glassButton} text-[var(--text-primary)] active:scale-90 transition-all cursor-pointer`}
               title="Share Note"
               aria-label="Share Note"
             >
@@ -193,21 +198,31 @@ export const MobileEditor: React.FC<MobileEditorProps> = ({
             </button>
           )}
 
-          {/* Monochromatic Done Button (✓) */}
+          {/* More options (ellipsis) */}
           <button
-            onClick={() => {
-              editor.commands.blur();
-              if (document.activeElement instanceof HTMLElement) {
-                document.activeElement.blur();
-              }
-            }}
-            className="flex h-11 w-11 min-h-[44px] min-w-[44px] items-center justify-center rounded-full bg-[#141312] dark:bg-[var(--accent)] hover:opacity-90 text-white dark:text-[#141312] font-bold shadow-xs active:scale-90 transition-all cursor-pointer"
-            aria-label="Done editing"
-            title="Done"
+            onClick={() => {}}
+            className={`flex h-11 w-11 min-h-[44px] min-w-[44px] items-center justify-center rounded-full ${glassButton} text-[var(--text-primary)] active:scale-90 transition-all cursor-pointer`}
+            title="More options"
+            aria-label="More options"
           >
-            <Check size={22} strokeWidth={2.8} />
+            <span className="text-[16px] font-medium leading-none">···</span>
           </button>
         </div>
+
+        {/* Done button (✓) — amber accent, matching Image 8 */}
+        <button
+          onClick={() => {
+            editor.commands.blur();
+            if (document.activeElement instanceof HTMLElement) {
+              document.activeElement.blur();
+            }
+          }}
+          className="flex h-11 w-11 min-h-[44px] min-w-[44px] items-center justify-center rounded-full bg-amber-500 hover:bg-amber-600 text-white shadow-lg active:scale-90 transition-all cursor-pointer"
+          aria-label="Done editing"
+          title="Done"
+        >
+          <Check size={22} strokeWidth={2.8} />
+        </button>
       </header>
 
       {/* Writing Canvas Scrollable Area */}
