@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo, lazy, Suspense, useRef } from "react";
-import type { Note, Collection, NavSection, FilterState, ThemePreference, NoteStats, ClipboardItem } from "@/types";
+import type { GlassMode, Note, Collection, NavSection, FilterState, ThemePreference, NoteStats, ClipboardItem } from "@/types";
 import { noteService } from "@/services/noteService";
 import { collectionService } from "@/services/collectionService";
 import { syncEngine } from "@/services/syncEngine";
@@ -66,6 +66,13 @@ export function App() {
     }
     return "system";
   });
+  const [glassMode, setGlassMode] = useState<GlassMode>(() => {
+    const prefs = settingsService.getPreferences();
+    return prefs.glassMode || "glass";
+  });
+  const [reduceTransparency, setReduceTransparency] = useState<boolean>(() => {
+    return settingsService.getPreferences().reduceTransparency;
+  });
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isShortcutsOpen, setIsShortcutsOpen] = useState(false);
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
@@ -109,6 +116,8 @@ export function App() {
     void settingsService.init();
     return settingsService.subscribe((prefs) => {
       setNotesViewMode(prefs.notesViewMode || "list");
+      setGlassMode(prefs.glassMode || "glass");
+      setReduceTransparency(prefs.reduceTransparency);
       applyFontPreferencesToDocument(prefs);
     });
   }, []);
@@ -1137,6 +1146,16 @@ export function App() {
               onTogglePinNote={handleTogglePinNoteById}
               onToggleHideNote={handleToggleHideNoteById}
               isLoading={isDataLoading}
+              glassMode={glassMode}
+              reduceTransparency={reduceTransparency}
+              onGlassModeChange={(mode: GlassMode) => {
+                setGlassMode(mode);
+                settingsService.updatePreferences({ glassMode: mode });
+              }}
+              onReduceTransparencyChange={(enabled: boolean) => {
+                setReduceTransparency(enabled);
+                settingsService.updatePreferences({ reduceTransparency: enabled });
+              }}
               onFilterSection={(sec) => {
                 if (sec === "archive") {
                   setFilter((prev) => ({ ...prev, section: "trash" }));

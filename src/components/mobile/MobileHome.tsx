@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect, useRef } from "react";
-import type { Note, Collection, FilterState } from "@/types";
+import type { GlassMode, Note, Collection, FilterState } from "@/types";
 import type { UpdateInfo } from "@/services/updater";
 import { MobileGroupedCard } from "./MobileGroupedCard";
 import { HiddenNotesPinModal, type HiddenPinModalMode } from "./HiddenNotesPinModal";
@@ -42,6 +42,10 @@ interface MobileHomeProps {
   onCheckForUpdates?: () => Promise<void> | void;
   isCheckingUpdate?: boolean;
   isLoading?: boolean;
+  glassMode: GlassMode;
+  reduceTransparency: boolean;
+  onGlassModeChange: (mode: GlassMode) => void;
+  onReduceTransparencyChange: (enabled: boolean) => void;
 }
 
 export const MobileHome: React.FC<MobileHomeProps> = ({
