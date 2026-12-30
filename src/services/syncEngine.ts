@@ -1,4 +1,4 @@
-import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Note, Collection, SyncQueueItem } from "@/types";
 import { getStorageAdapter } from "@/lib/storage";
 import { generateUUID, nowISO } from "@/lib/utils";
@@ -65,6 +65,7 @@ export class SyncEngine {
 
     if (savedUrl && savedKey) {
       try {
+        const { createClient } = await import("@supabase/supabase-js");
         this.client = createClient(savedUrl, savedKey);
       } catch (e) {
         console.warn("[SyncEngine] Failed to initialize Supabase client:", e);
@@ -78,6 +79,7 @@ export class SyncEngine {
     await storage.setSetting("supabase_key", key);
 
     if (url && key) {
+      const { createClient } = await import("@supabase/supabase-js");
       this.client = createClient(url, key);
     } else {
       this.client = null;

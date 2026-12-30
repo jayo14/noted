@@ -317,6 +317,7 @@ export const Editor: React.FC<EditorProps> = ({
           revision: 1,
         },
         currentCollection?.name,
+        { uncached: true },
       ),
     [noteId, title, editor, initialContent, collectionId, isPinned, updatedAt, currentCollection?.name],
   );

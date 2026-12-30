@@ -1,5 +1,5 @@
 import type { Note, FilterState } from "@/types";
-import { extractTextFromJSONContent } from "@/lib/utils";
+import { getNoteDerived } from "@/lib/noteDerived";
 
 export interface SearchResult {
   note: Note;
@@ -53,48 +53,38 @@ export class SearchService {
 
     // Optional checklist filter
     if (onlyChecklists) {
-      scopedNotes = scopedNotes.filter((n) => {
-        const raw = JSON.stringify(n.content);
-        return raw.includes('"type":"taskList"') || raw.includes('"type":"taskItem"');
-      });
+      scopedNotes = scopedNotes.filter((n) => getNoteDerived(n).hasChecklist);
     }
 
-    // Comparator function for notes based on sortBy option
-    const compareNotes = (a: Note, b: Note): number => {
-      if (section !== "trash") {
-        if (a.is_pinned !== b.is_pinned) {
-          return a.is_pinned ? -1 : 1;
-        }
-      }
-
-      if (sortBy === "title") {
-        return a.title.localeCompare(b.title);
-      }
-
-      if (sortBy === "created") {
-        return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
-      }
-
-      // Default: updated
-      return new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime();
-    };
-
-    // 2. If no search query, return sorted
+    // 2. If no search query, return sorted. Decorate with the sort key once
+    // per note instead of looking it up on every comparison.
     const trimmedQuery = searchQuery.trim().toLowerCase();
     if (!trimmedQuery) {
-      return scopedNotes
-        .sort(compareNotes)
-        .map((note) => ({ note, matchScore: 0 }));
+      const decorated = scopedNotes.map((note) => {
+        const derived = getNoteDerived(note);
+        return {
+          note,
+          pinned: section !== "trash" && note.is_pinned ? 1 : 0,
+          key: sortBy === "created" ? derived.createdMs : derived.updatedMs,
+        };
+      });
+      decorated.sort((a, b) => {
+        if (a.pinned !== b.pinned) return b.pinned - a.pinned;
+        if (sortBy === "title") return a.note.title.localeCompare(b.note.title);
+        return b.key - a.key;
+      });
+      return decorated.map(({ note }) => ({ note, matchScore: 0 }));
     }
 
     // 3. Search query matching
-    const results: SearchResult[] = [];
+    const results: Array<SearchResult & { updatedMs: number }> = [];
     const queryTerms = trimmedQuery.split(/\s+/).filter((t) => t.length > 0);
 
     for (const note of scopedNotes) {
-      const titleLower = note.title.toLowerCase();
-      const bodyText = extractTextFromJSONContent(note.content);
-      const bodyLower = bodyText.toLowerCase();
+      const derived = getNoteDerived(note);
+      const titleLower = derived.titleLower;
+      const bodyText = derived.bodyText;
+      const bodyLower = derived.bodyLower;
 
       let score = 0;
       let matchedInTitle = false;
@@ -108,19 +98,23 @@ export class SearchService {
         score += 50;
         matchedInTitle = true;
       } else {
-        const titleMatchCount = queryTerms.filter((term) => titleLower.includes(term)).length;
+        let titleMatchCount = 0;
+        for (const term of queryTerms) if (titleLower.includes(term)) titleMatchCount++;
         if (titleMatchCount > 0) {
           score += titleMatchCount * 15;
           matchedInTitle = true;
         }
       }
 
-      // Body terms match
-      if (bodyLower.includes(trimmedQuery)) {
+      // Body terms match. indexOf doubles as the snippet position below,
+      // so the body is not scanned a second time for the snippet.
+      const phraseIdx = bodyLower.indexOf(trimmedQuery);
+      if (phraseIdx !== -1) {
         score += 30;
         matchedInBody = true;
       } else {
-        const bodyMatchCount = queryTerms.filter((term) => bodyLower.includes(term)).length;
+        let bodyMatchCount = 0;
+        for (const term of queryTerms) if (bodyLower.includes(term)) bodyMatchCount++;
         if (bodyMatchCount > 0) {
           score += bodyMatchCount * 5;
           matchedInBody = true;
@@ -133,8 +127,8 @@ export class SearchService {
 
         // Generate context snippet from the first matched query term (full query preferred)
         let snippet = "";
-        const term = trimmedQuery || queryTerms[0] || "";
-        const idx = bodyLower.indexOf(term);
+        const term = trimmedQuery;
+        const idx = phraseIdx;
         if (idx !== -1 && term.length > 0) {
           const start = Math.max(0, idx - 40);
           const end = Math.min(bodyText.length, idx + term.length + 60);
@@ -145,6 +139,7 @@ export class SearchService {
           note,
           matchScore: score,
           snippet: snippet || undefined,
+          updatedMs: derived.updatedMs,
         });
       }
     }
@@ -154,10 +149,10 @@ export class SearchService {
       if (b.matchScore !== a.matchScore) {
         return b.matchScore - a.matchScore;
       }
-      return new Date(b.note.updated_at).getTime() - new Date(a.note.updated_at).getTime();
+      return b.updatedMs - a.updatedMs;
     });
 
-    return results;
+    return results.map(({ note, matchScore, snippet }) => ({ note, matchScore, snippet }));
   }
 }
 
