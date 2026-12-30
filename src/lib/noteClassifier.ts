@@ -118,7 +118,7 @@ const DESIGN_KEYWORDS = ["design", "palette", "wireframe", "ui ", "ux ", "figma"
  * Intelligently analyzes note title, collection, and structured block contents
  * in a single AST pass to classify the note and determine its semantic icon.
  */
-export function classifyNoteIcon(note: Note, collectionName?: string): NoteIconMeta {
+function classifyNoteIconUncached(note: Note, collectionName?: string): NoteIconMeta {
   const titleLower = (note.title || "").toLowerCase();
   const colLower = (collectionName || "").toLowerCase();
   const signals = analyzeNoteContent(note.content);
@@ -294,4 +294,40 @@ export function classifyNoteIcon(note: Note, collectionName?: string): NoteIconM
   }
 
   return { icon: "description", categoryName: "Document", accessibleLabel: "Document note" };
+}
+
+/**
+ * Classification walks the note AST; list rendering asks for every visible
+ * note and App reloads create fresh note objects, defeating component
+ * memoization. Cache by note version (revision + updated_at) and collection.
+ */
+const classifyCache = new Map<
+  string,
+  { revision: number; updatedAt: string; collectionName: string; meta: NoteIconMeta }
+>();
+const MAX_CLASSIFY_ENTRIES = 25000;
+
+export function classifyNoteIcon(
+  note: Note,
+  collectionName?: string,
+  options?: { uncached?: boolean },
+): NoteIconMeta {
+  // Editors classify unsaved content under a saved note's version; never
+  // cache those, and never cache notes without a version timestamp.
+  if (options?.uncached || !note.updated_at) {
+    return classifyNoteIconUncached(note, collectionName);
+  }
+  const revision = note.revision || 1;
+  const col = collectionName ?? "";
+  const hit = classifyCache.get(note.id);
+  if (hit && hit.revision === revision && hit.updatedAt === note.updated_at && hit.collectionName === col) {
+    return hit.meta;
+  }
+  const meta = classifyNoteIconUncached(note, collectionName);
+  if (classifyCache.size >= MAX_CLASSIFY_ENTRIES && !classifyCache.has(note.id)) {
+    const oldest = classifyCache.keys().next().value;
+    if (oldest !== undefined) classifyCache.delete(oldest);
+  }
+  classifyCache.set(note.id, { revision, updatedAt: note.updated_at, collectionName: col, meta });
+  return meta;
 }

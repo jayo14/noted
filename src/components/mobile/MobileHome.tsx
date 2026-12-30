@@ -4,7 +4,7 @@ import type { UpdateInfo } from "@/services/updater";
 import { MobileGroupedCard } from "./MobileGroupedCard";
 import { HiddenNotesPinModal, type HiddenPinModalMode } from "./HiddenNotesPinModal";
 import { groupNotesByDate } from "@/lib/dateGrouping";
-import { extractTextFromJSONContent } from "@/lib/utils";
+import { getNoteDerived } from "@/lib/noteDerived";
 import { settingsService } from "@/services/settingsService";
 import { hiddenNotesService } from "@/services/hiddenNotesService";
 import {
@@ -138,11 +138,10 @@ export const MobileHome: React.FC<MobileHomeProps> = ({
 
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase();
-      list = list.filter(
-        (n) =>
-          n.title.toLowerCase().includes(q) ||
-          extractTextFromJSONContent(n.content).toLowerCase().includes(q),
-      );
+      list = list.filter((n) => {
+        const derived = getNoteDerived(n);
+        return derived.titleLower.includes(q) || derived.bodyLower.includes(q);
+      });
     }
 
     return list;

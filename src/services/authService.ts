@@ -1,4 +1,4 @@
-import { createClient, type SupabaseClient, type User, type Session } from "@supabase/supabase-js";
+import type { SupabaseClient, User, Session } from "@supabase/supabase-js";
 import { getStorageAdapter } from "@/lib/storage";
 
 export interface AuthUser {
@@ -66,6 +66,9 @@ export class AuthService {
       const savedKey = key || (await storage.getSetting<string>("supabase_key", ""));
 
       if (savedUrl && savedKey) {
+        // Sync is optional and off by default: load Supabase only when
+        // configured so offline users never pay its bundle cost at startup.
+        const { createClient } = await import("@supabase/supabase-js");
         this.client = createClient(savedUrl, savedKey, {
           auth: {
             persistSession: true,

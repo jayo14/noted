@@ -144,6 +144,7 @@ export const MobileEditor: React.FC<MobileEditorProps> = ({
           revision: 1,
         },
         currentCollection?.name,
+        { uncached: true },
       ),
     [title, editor, collectionId, isPinned, currentCollection?.name],
   );
